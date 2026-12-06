@@ -1,1 +1,76 @@
-# garmin-watchface
+<p align="center">
+  <img src="docs/banner.png" alt="Orange Analog watch face, active and low power" width="100%">
+</p>
+
+<h1 align="center">Orange Analog</h1>
+
+<p align="center">
+  A quiet, dark analog watch face for Garmin MIP watches.<br>
+  Thin hands, grey details, one orange accent.
+</p>
+
+---
+
+## What's on the dial
+
+<table>
+  <tr>
+    <td width="50%" align="center"><img src="docs/face-active.png" width="320" alt="Active"><br><sub><b>Active</b>: after a wrist turn or a button press</sub></td>
+    <td width="50%" align="center"><img src="docs/face-lowpower.png" width="320" alt="Low power"><br><sub><b>Low power</b>: step goal reached, battery low</sub></td>
+  </tr>
+</table>
+
+| Element | Details |
+| --- | --- |
+| **Hands** | Round-capped stick hands with a thin black halo. The orange seconds hand appears only while the watch is awake. |
+| **Steps** (right, near the 3) | Footprint icon and count (`7428`, `12.6k`). A hairline arc fills toward the goal, and its end mark turns orange once the goal is reached. |
+| **Recovery** (left, near the 9) | Recovery time in hours (`18h`), with an arc counting down from Garmin's 96 h maximum. |
+| **Battery** | A minimal four-cell pill with no percentage. The cells turn orange at 20 % or less. |
+| **Date** | The weekday written out in full (English or German), then `2026 Dec 7`. |
+| **Digital time** | A small `HH:MM:SS` line that ticks every second, **even in low power**, which makes it handy as a shot timer at the espresso machine. |
+
+## How the seconds work
+
+| State | Full redraw | Seconds hand | Digital seconds |
+| --- | --- | --- | --- |
+| Awake (about 10 s after a wrist turn or button press) | every second | ✅ | ✅ |
+| Low power | once a minute | – | ✅ via `onPartialUpdate` |
+
+In low power the face redraws only the small clipped box around the digital time each second. If a hand happens to pass through that box, its part inside the box is drawn again. Each of these updates takes about 10 ms in the simulator, well within Garmin's partial-update budget.
+
+## Build
+
+Requires the [Connect IQ SDK](https://developer.garmin.com/connect-iq/sdk/) (tested with 9.3) and a developer key.
+
+```bash
+# debug build + simulator
+monkeyc -d fenix8solar47mm -f monkey.jungle -o bin/face.prg -y developer_key.der
+connectiq &
+monkeydo bin/face.prg fenix8solar47mm
+```
+
+```bash
+# release build (-O 1: the default optimiser crashes the compiler on this project)
+monkeyc -d fenix8solar47mm -r -O 1 -f monkey.jungle -o bin/OrangeAnalog.prg -y developer_key.der
+```
+
+### Install on the watch
+
+Connect the watch over USB and copy `bin/OrangeAnalog.prg` to `GARMIN/Apps` (on macOS, for example with [OpenMTP](https://openmtp.ganeshrvel.com/)). After you unplug, the watch installs the file and removes it from that folder, so it disappearing is expected. The face then shows up in the watch face list.
+
+## Project layout
+
+```
+source/FaceView.mc      all drawing: dial, gauges, icons, date, hands
+source/FaceApp.mc       app entry point
+resources/fonts/        bundled bitmap fonts (fallback for devices without vector fonts)
+tools/make_font.py      generates BMFont files from a TTF
+docs/                   README images
+```
+
+On the fenix 8 the face uses Garmin's built-in vector fonts (Bionic for the numerals, Roboto Condensed for text). The bundled bitmap fonts are Barlow Condensed, Jost and Rajdhani, all under the SIL Open Font License. Their licence files are included.
+
+## Notes
+
+- Targets 260 × 260 MIP screens (fenix 7 / fenix 8 Solar 47 mm). All colours stay inside the 64-colour MIP palette.
+- *fēnix* is a trademark of Garmin. The wordmark on the dial is meant for personal use. Set `SHOW_BRAND = false` in `FaceView.mc` before publishing.
