@@ -1,0 +1,5 @@
+<fonts>
+    <font id="Numerals" filename="numerals.fnt" antialias="true" />
+    <font id="Data" filename="data.fnt" antialias="true" />
+    <font id="Small" filename="small.fnt" antialias="true" />
+</fonts>
