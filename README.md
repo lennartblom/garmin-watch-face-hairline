@@ -29,6 +29,20 @@
 | **Date** | The weekday written out in full (English or German), then `2026 Dec 7`. |
 | **Digital time** | A small `HH:MM:SS` line that ticks every second, **even in low power**, which makes it handy as a shot timer at the espresso machine. |
 
+## Touch shortcuts
+
+Like Garmin's own faces, the elements are tappable (fēnix 8 with touch enabled, Connect IQ 4.2+). Each tap opens the matching native view:
+
+| Tap on | Opens |
+| --- | --- |
+| Steps | steps |
+| Recovery | recovery time |
+| Battery / wordmark | battery |
+| Date | calendar |
+| Digital time | sunrise / sunset |
+
+The tap areas are invisible and sit on top of the existing elements. If the firmware has no native view for an area, the tap does nothing. Depending on the firmware, a tap or a touch-and-hold may be needed. This uses `Complications.exitTo`, which needs the `ComplicationSubscriber` permission.
+
 ## How the seconds work
 
 | State | Full redraw | Seconds hand | Digital seconds |
@@ -62,6 +76,7 @@ Connect the watch over USB and copy `bin/OrangeAnalog.prg` to `GARMIN/Apps` (on 
 
 ```
 source/FaceView.mc      all drawing: dial, gauges, icons, date, hands
+source/FaceDelegate.mc  tap areas that open native views
 source/FaceApp.mc       app entry point
 resources/fonts/        bundled bitmap fonts (fallback for devices without vector fonts)
 tools/make_font.py      generates BMFont files from a TTF
