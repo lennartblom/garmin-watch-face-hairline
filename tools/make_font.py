@@ -1,6 +1,7 @@
 """Render a TTF into a BMFont (.fnt text + .png atlas) for Connect IQ.
 
-Usage: python make_font.py <font.ttf> <px size> <chars> <out basename>
+Usage: python make_font.py <font.ttf> <px size> <chars> <out basename> [weight name]
+The optional weight name picks a named instance of a variable font (e.g. Regular).
 Glyphs are white on transparent; Connect IQ tints them with the draw colour.
 """
 import sys
@@ -9,6 +10,8 @@ from PIL import Image, ImageDraw, ImageFont
 
 ttf, size, chars, out = sys.argv[1], int(sys.argv[2]), sys.argv[3], Path(sys.argv[4])
 font = ImageFont.truetype(ttf, size)
+if len(sys.argv) > 5:
+    font.set_variation_by_name(sys.argv[5])
 ascent, descent = font.getmetrics()
 chars = sorted(set(chars), key=ord)
 

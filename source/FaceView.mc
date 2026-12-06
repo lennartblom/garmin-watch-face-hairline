@@ -1,5 +1,4 @@
 import Toybox.ActivityMonitor;
-import Toybox.Complications;
 import Toybox.Graphics;
 import Toybox.Lang;
 import Toybox.Math;
@@ -51,10 +50,10 @@ class FaceView extends WatchUi.WatchFace {
         drawTicks(dc, cx, cy, r);
         drawNumerals(dc, cx, cy, r);
 
-        // Step goal: hairline arc around the 3 (2 -> 4 o'clock),
+        // Step goal: short hairline arc hugging the 3 (70 -> 110 degrees),
         // footprints icon and count tucked inside it.
         var steps = info.steps;
-        drawGauge(dc, cx, cy, r * 0.56, 60, 60, ratio(steps, info.stepGoal));
+        drawGauge(dc, cx, cy, r * 0.61, 70, 40, ratio(steps, info.stepGoal));
         var sx = cx + (r * 0.40).toNumber();
         var sy = cy;
         drawFootprints(dc, sx, sy - 11);
@@ -62,15 +61,11 @@ class FaceView extends WatchUi.WatchFace {
         dc.drawText(sx, sy + 8, _small, steps == null ? "--" : steps.toString(),
             Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
 
-        // Weekly intensity minutes: small radial subdial left of centre.
-        var im = info.activeMinutesWeek;
-        var imTotal = im == null ? null : im.total;
-        drawSubdial(dc, cx - (r * 0.40).toNumber(), cy, 26,
-            ratio(imTotal, info.activeMinutesWeekGoal),
-            imTotal == null ? "--" : imTotal.toString());
+        // Recovery time: ring of 10 blocks counting down from Garmin's
+        // 96 h maximum, with a recovery icon and the hours in the middle.
+        drawRecovery(dc, cx - (r * 0.40).toNumber(), cy, 26, info.timeToRecovery);
 
         drawBattery(dc, cx - 10, cy - (r * 0.40).toNumber());
-        drawStatus(dc, cx, cy - (r * 0.40).toNumber() + 16);
         drawDate(dc, cx, cy + (r * 0.37).toNumber());
         drawHands(dc, cx, cy, r);
     }
@@ -125,8 +120,8 @@ class FaceView extends WatchUi.WatchFace {
         dc.drawArc(cx, cy, ri, Graphics.ARC_CLOCKWISE, startG, norm(90 - startClock - span));
 
         // Fine limit marks across both ends; the goal end turns orange once reached.
-        limitTick(dc, cx, cy, startClock, rad - 4, rad + 4, TRACK);
-        limitTick(dc, cx, cy, startClock + span, rad - 4, rad + 4, frac >= 1.0 ? ACCENT : TRACK);
+        limitTick(dc, cx, cy, startClock, rad - 3, rad + 3, TRACK);
+        limitTick(dc, cx, cy, startClock + span, rad - 3, rad + 3, frac >= 1.0 ? ACCENT : TRACK);
 
         if (frac <= 0.0) {
             return;
@@ -160,15 +155,19 @@ class FaceView extends WatchUi.WatchFace {
 
     // Small radial subdial: 270 degrees of short segments (open at the
     // bottom), lit orange up to the goal, with a bolt icon and the value.
-    private function drawSubdial(dc as Dc, x as Number, y as Number, rad as Number,
-                                 frac as Float, value as String) as Void {
-        // 10 slim rounded blocks along a 270 degree ring (7:30 -> 4:30),
-        // open at the bottom; blocks turn light grey towards the goal.
+    // 10 slim rounded blocks along a 270 degree ring (7:30 -> 4:30), open at
+    // the bottom. Lit blocks show how much of the 96 h maximum is left.
+    private function drawRecovery(dc as Dc, x as Number, y as Number, rad as Number,
+                                  hours as Number?) as Void {
         var segs = 10;
         var gap = 16.0;
         var seg = (270.0 - gap * (segs - 1)) / segs;
-        var lit = (frac * segs + 0.5).toNumber();
         var rr = rad.toFloat();
+        var h = hours == null ? 0 : hours;
+        var lit = Math.ceil(h * segs / 96.0).toNumber();
+        if (lit > segs) {
+            lit = segs;
+        }
         dc.setPenWidth(3);
         for (var i = 0; i < segs; i++) {
             var s0 = 225.0 + i * (seg + gap);
@@ -179,23 +178,32 @@ class FaceView extends WatchUi.WatchFace {
             dot(dc, x, y, s0, rr, 1.5);
             dot(dc, x, y, s1, rr, 1.5);
         }
-        // Fine limit marks just outside both ends of the ring.
         limitTick(dc, x, y, 225, rr + 3, rr + 7, TRACK);
-        limitTick(dc, x, y, 135, rr + 3, rr + 7, frac >= 1.0 ? ACCENT : TRACK);
+        limitTick(dc, x, y, 135, rr + 3, rr + 7, TRACK);
 
-        drawBolt(dc, x, y - 6);
+        drawRecoveryIcon(dc, x, y - 7);
         dc.setColor(FG, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(x, y + 9, _small, value, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+        dc.drawText(x, y + 9, _small, hours == null ? "-- hr" : h.toString() + " hr",
+            Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
     }
 
     // ---- icons ------------------------------------------------------------
 
-    private function drawBolt(dc as Dc, x as Number, y as Number) as Void {
+    // Circular arrow around a small plus, like Garmin's recovery symbol.
+    private function drawRecoveryIcon(dc as Dc, x as Number, y as Number) as Void {
+        var rad = 6;
         dc.setColor(FG, Graphics.COLOR_TRANSPARENT);
-        dc.fillPolygon([
-            [x + 2, y - 6], [x - 3, y + 1], [x, y + 1],
-            [x - 2, y + 6], [x + 3, y - 1], [x, y - 1]
-        ]);
+        dc.setPenWidth(1);
+        // open circle from 1 o'clock round to 11 o'clock (clockwise)
+        dc.drawArc(x, y, rad, Graphics.ARC_CLOCKWISE, 60, 120);
+        // arrowhead at the 11 o'clock end, pointing clockwise
+        var a = Math.toRadians(-30);
+        var ax = x + Math.sin(a) * rad;
+        var ay = y - Math.cos(a) * rad;
+        dc.fillPolygon([[ax + 3, ay], [ax - 1, ay - 3], [ax - 1, ay + 3]]);
+        // plus
+        dc.drawLine(x - 2, y, x + 3, y);
+        dc.drawLine(x, y - 2, x, y + 3);
     }
 
     private function drawFootprints(dc as Dc, x as Number, y as Number) as Void {
@@ -235,40 +243,11 @@ class FaceView extends WatchUi.WatchFace {
     private function drawDate(dc as Dc, x as Number, y as Number) as Void {
         var info = Gregorian.info(Time.now(), Time.FORMAT_MEDIUM);
         dc.setColor(FG, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(x, y - 8, _data, info.day_of_week.toString(),
+        dc.drawText(x, y - 7, _data, info.day_of_week.toString(),
             Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
-        dc.drawText(x, y + 8, _data,
+        dc.drawText(x, y + 7, _data,
             info.year.format("%d") + " " + info.month.toString() + " " + info.day.format("%d"),
             Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
-    }
-
-    // Garmin's training status in small orange caps, under the battery.
-    private function drawStatus(dc as Dc, x as Number, y as Number) as Void {
-        var status = trainingStatus();
-        if (status != null) {
-            dc.setColor(ACCENT, Graphics.COLOR_TRANSPARENT);
-            dc.drawText(x, y, _small, status.toUpper(), Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
-        }
-    }
-
-    private function trainingStatus() as String? {
-        if (!(Toybox has :Complications)) {
-            return null;
-        }
-        try {
-            var c = Complications.getComplication(
-                new Complications.Id(Complications.COMPLICATION_TYPE_TRAINING_STATUS));
-            if (c != null && c.value != null) {
-                var s = c.value.toString();
-                // Garmin reports "No Result" until there is enough training data.
-                var low = s.toLower();
-                if (low.find("no result") == null && low.find("kein") == null && s.length() > 0) {
-                    return s;
-                }
-            }
-        } catch (e) {
-        }
-        return null;
     }
 
     // ---- hands --------------------------------------------------------------
