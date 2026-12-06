@@ -17,10 +17,23 @@ class FaceView extends WatchUi.WatchFace {
     const TRACK = 0x555555;
     const ACCENT = 0xFF5500;
 
+    // Wordmark under the battery. "fenix" is a Garmin trademark: fine on your
+    // own watch, but switch it off before publishing to the Connect IQ Store.
+    const SHOW_BRAND = true;
+
+    // Stat numbers: 0 = Rajdhani (technical), 1 = Jost (like the wordmark).
+    const STAT_FONT = 1;
+    // Extra pixels between characters of the stat numbers.
+    const STAT_TRACK = 2;
+
+    // 0 = fine block ring, 1 = hairline arc mirroring the steps
+    const RECOVERY_STYLE = 1;
+
     private var _sleeping as Boolean = false;
     private var _numerals as FontResource?;
     private var _data as FontResource?;
-    private var _small as FontResource?;
+    private var _date as FontResource?;
+    private var _stat as FontResource?;
 
     function initialize() {
         WatchFace.initialize();
@@ -29,7 +42,8 @@ class FaceView extends WatchUi.WatchFace {
     function onLayout(dc as Dc) as Void {
         _numerals = WatchUi.loadResource(Rez.Fonts.Numerals) as FontResource;
         _data = WatchUi.loadResource(Rez.Fonts.Data) as FontResource;
-        _small = WatchUi.loadResource(Rez.Fonts.Small) as FontResource;
+        _date = WatchUi.loadResource(Rez.Fonts.Date) as FontResource;
+        _stat = WatchUi.loadResource(Rez.Fonts.Stat) as FontResource;
     }
 
     function onUpdate(dc as Dc) as Void {
@@ -56,16 +70,27 @@ class FaceView extends WatchUi.WatchFace {
         drawGauge(dc, cx, cy, r * 0.61, 70, 40, ratio(steps, info.stepGoal));
         var sx = cx + (r * 0.40).toNumber();
         var sy = cy;
-        drawFootprints(dc, sx, sy - 11);
+        drawFootprints(dc, sx, sy - 10);
         dc.setColor(FG, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(sx, sy + 8, _small, steps == null ? "--" : steps.toString(),
-            Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+        drawStat(dc, sx, sy + 7, formatSteps(steps));
 
-        // Recovery time: ring of 10 blocks counting down from Garmin's
-        // 96 h maximum, with a recovery icon and the hours in the middle.
-        drawRecovery(dc, cx - (r * 0.40).toNumber(), cy, 26, info.timeToRecovery);
+        // Recovery time, counting down from Garmin's 96 h maximum.
+        var rec = info.timeToRecovery;
+        var rx = cx - (r * 0.40).toNumber();
+        if (RECOVERY_STYLE == 0) {
+            drawRecovery(dc, rx, cy, 24, rec);
+        } else {
+            // mirror of the step arc: short hairline hugging the 9
+            drawGauge(dc, cx, cy, r * 0.61, 250, 40, rec == null ? 0.0 : (rec > 96 ? 1.0 : rec / 96.0));
+            drawRecoveryIcon(dc, rx, cy - 9);
+            dc.setColor(FG, Graphics.COLOR_TRANSPARENT);
+            drawStat(dc, rx, cy + 7, rec == null ? "--h" : rec.toString() + "h");
+        }
 
-        drawBattery(dc, cx - 10, cy - (r * 0.40).toNumber());
+        drawBattery(dc, cx - 13, cy - (r * 0.40).toNumber());
+        if (SHOW_BRAND) {
+            drawBrand(dc, cx, cy - (r * 0.40).toNumber() + 21);
+        }
         drawDate(dc, cx, cy + (r * 0.37).toNumber());
         drawHands(dc, cx, cy, r);
     }
@@ -108,32 +133,34 @@ class FaceView extends WatchUi.WatchFace {
         }
     }
 
-    // Hairline dark-grey track with a light-grey progress stroke and round ends.
+    // Hairline light-grey track with a white progress stroke and round ends.
     // startClock/span are clock degrees (0 = 12 o'clock, clockwise).
     private function drawGauge(dc as Dc, cx as Number, cy as Number, rad as Float,
                                startClock as Number, span as Number, frac as Float) as Void {
         var ri = rad.toNumber();
         var startG = norm(90 - startClock);
 
-        dc.setColor(TRACK, Graphics.COLOR_TRANSPARENT);
+        // On the reflective MIP screen dark grey all but disappears, so the
+        // track is light grey and the progress white.
+        dc.setColor(DIM, Graphics.COLOR_TRANSPARENT);
         dc.setPenWidth(1);
         dc.drawArc(cx, cy, ri, Graphics.ARC_CLOCKWISE, startG, norm(90 - startClock - span));
 
         // Fine limit marks across both ends; the goal end turns orange once reached.
-        limitTick(dc, cx, cy, startClock, rad - 3, rad + 3, TRACK);
-        limitTick(dc, cx, cy, startClock + span, rad - 3, rad + 3, frac >= 1.0 ? ACCENT : TRACK);
+        limitTick(dc, cx, cy, startClock, rad - 3, rad + 3, DIM);
+        limitTick(dc, cx, cy, startClock + span, rad - 3, rad + 3, frac >= 1.0 ? ACCENT : DIM);
 
         if (frac <= 0.0) {
             return;
         }
         var endClock = startClock + span * frac;
-        dc.setColor(DIM, Graphics.COLOR_TRANSPARENT);
-        dc.setPenWidth(2);
+        dc.setColor(FG, Graphics.COLOR_TRANSPARENT);
+        dc.setPenWidth(3);
         if (frac > 0.02) {
             dc.drawArc(cx, cy, ri, Graphics.ARC_CLOCKWISE, startG, norm(90 - endClock.toNumber()));
         }
-        dot(dc, cx, cy, startClock, rad, 1.0);
-        dot(dc, cx, cy, endClock, rad, 1.0);
+        dot(dc, cx, cy, startClock, rad, 1.5);
+        dot(dc, cx, cy, endClock, rad, 1.5);
     }
 
     private function limitTick(dc as Dc, cx as Number, cy as Number, clockDeg as Numeric,
@@ -160,7 +187,7 @@ class FaceView extends WatchUi.WatchFace {
     private function drawRecovery(dc as Dc, x as Number, y as Number, rad as Number,
                                   hours as Number?) as Void {
         var segs = 10;
-        var gap = 16.0;
+        var gap = 14.0;
         var seg = (270.0 - gap * (segs - 1)) / segs;
         var rr = rad.toFloat();
         var h = hours == null ? 0 : hours;
@@ -168,23 +195,20 @@ class FaceView extends WatchUi.WatchFace {
         if (lit > segs) {
             lit = segs;
         }
-        dc.setPenWidth(3);
+        dc.setPenWidth(2);
         for (var i = 0; i < segs; i++) {
             var s0 = 225.0 + i * (seg + gap);
             var s1 = s0 + seg;
             dc.setColor(i < lit ? DIM : TRACK, Graphics.COLOR_TRANSPARENT);
             dc.drawArc(x, y, rad, Graphics.ARC_CLOCKWISE,
                 norm((90 - s0).toNumber()), norm((90 - s1).toNumber()));
-            dot(dc, x, y, s0, rr, 1.5);
-            dot(dc, x, y, s1, rr, 1.5);
+            dot(dc, x, y, s0, rr, 1.0);
+            dot(dc, x, y, s1, rr, 1.0);
         }
-        limitTick(dc, x, y, 225, rr + 3, rr + 7, TRACK);
-        limitTick(dc, x, y, 135, rr + 3, rr + 7, TRACK);
 
         drawRecoveryIcon(dc, x, y - 7);
         dc.setColor(FG, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(x, y + 9, _small, hours == null ? "-- hr" : h.toString() + " hr",
-            Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+        drawStat(dc, x, y + 8, hours == null ? "--h" : h.toString() + "h");
     }
 
     // ---- icons ------------------------------------------------------------
@@ -215,27 +239,53 @@ class FaceView extends WatchUi.WatchFace {
         dc.fillEllipse(x + 4, y + 4, 2, 2);
     }
 
-    // Slim horizontal pill: thin outline, a small nub, and a fill bar
-    // that turns orange when the battery runs low. No numbers.
+    // Letter-spaced "FĒNIX" in the small Jost, Seiko style. The macron over
+    // the E is drawn by hand because the font only covers Latin-1.
+    private function drawBrand(dc as Dc, x as Number, y as Number) as Void {
+        var letters = ["F", "E", "N", "I", "X"];
+        var track = 3;
+        var widths = new [letters.size()];
+        var total = 0;
+        for (var i = 0; i < letters.size(); i++) {
+            widths[i] = dc.getTextWidthInPixels(letters[i], _data);
+            total += widths[i];
+        }
+        total += track * (letters.size() - 1);
+
+        dc.setColor(DIM, Graphics.COLOR_TRANSPARENT);
+        var left = x - total / 2;
+        var capTop = y - 4;
+        for (var i = 0; i < letters.size(); i++) {
+            dc.drawText(left, y, _data, letters[i], Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
+            if (i == 1) {
+                dc.setPenWidth(1);
+                dc.drawLine(left, capTop - 3, left + widths[i], capTop - 3);
+            }
+            left += widths[i] + track;
+        }
+    }
+
+    // Slim horizontal pill with a small nub and four cells inside;
+    // the cells turn orange when the battery runs low. No numbers.
     private function drawBattery(dc as Dc, left as Number, y as Number) as Void {
         var pct = System.getSystemStats().battery;
-        var bw = 18;
+        var bw = 23;
         var bh = 9;
         var top = y - bh / 2;
 
-        dc.setColor(DIM, Graphics.COLOR_TRANSPARENT);
+        dc.setColor(TRACK, Graphics.COLOR_TRANSPARENT);
         dc.setPenWidth(1);
         dc.drawRoundedRectangle(left, top, bw, bh, 3);
         dc.fillRoundedRectangle(left + bw + 1, y - 2, 2, 4, 1);
 
-        var inner = bw - 4;
-        var fill = (inner * pct / 100.0 + 0.5).toNumber();
-        if (fill < 1 && pct > 0) {
-            fill = 1;
+        // four 4 px cells with 1 px gaps: roughly 25 / 50 / 75 / 100 %
+        var cells = Math.ceil(pct / 25.0).toNumber();
+        if (cells > 4) {
+            cells = 4;
         }
-        if (fill > 0) {
-            dc.setColor(pct <= 20 ? ACCENT : FG, Graphics.COLOR_TRANSPARENT);
-            dc.fillRoundedRectangle(left + 2, top + 2, fill, bh - 4, 1);
+        dc.setColor(pct <= 20 ? ACCENT : DIM, Graphics.COLOR_TRANSPARENT);
+        for (var i = 0; i < cells; i++) {
+            dc.fillRectangle(left + 2 + i * 5, top + 2, 4, bh - 4);
         }
     }
 
@@ -243,9 +293,9 @@ class FaceView extends WatchUi.WatchFace {
     private function drawDate(dc as Dc, x as Number, y as Number) as Void {
         var info = Gregorian.info(Time.now(), Time.FORMAT_MEDIUM);
         dc.setColor(FG, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(x, y - 7, _data, info.day_of_week.toString(),
+        dc.drawText(x, y - 9, _date, info.day_of_week.toString(),
             Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
-        dc.drawText(x, y + 7, _data,
+        dc.drawText(x, y + 8, _date,
             info.year.format("%d") + " " + info.month.toString() + " " + info.day.format("%d"),
             Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
     }
@@ -304,6 +354,39 @@ class FaceView extends WatchUi.WatchFace {
         }
         var f = value.toFloat() / goal;
         return f > 1.0 ? 1.0 : f;
+    }
+
+    // Stat number, centred, drawn one character at a time with extra
+    // tracking so it reads like the spaced FĒNIX wordmark.
+    private function drawStat(dc as Dc, x as Number, y as Number, text as String) as Void {
+        var font = STAT_FONT == 0 ? _stat : _data;
+        var chars = text.toCharArray();
+        var total = 0;
+        for (var i = 0; i < chars.size(); i++) {
+            total += dc.getTextWidthInPixels(chars[i].toString(), font);
+        }
+        total += STAT_TRACK * (chars.size() - 1);
+        var left = x - total / 2;
+        dc.setColor(FG, Graphics.COLOR_TRANSPARENT);
+        for (var i = 0; i < chars.size(); i++) {
+            var c = chars[i].toString();
+            dc.drawText(left, y, font, c, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
+            left += dc.getTextWidthInPixels(c, font) + STAT_TRACK;
+        }
+    }
+
+    // 7428 -> "7428", 10240 -> "10.2k", 123456 -> "123k"
+    private function formatSteps(steps as Number?) as String {
+        if (steps == null) {
+            return "--";
+        }
+        if (steps < 10000) {
+            return steps.toString();
+        }
+        if (steps < 100000) {
+            return (steps / 1000.0).format("%.1f") + "k";
+        }
+        return (steps / 1000).toString() + "k";
     }
 
     private function norm(deg as Number) as Number {

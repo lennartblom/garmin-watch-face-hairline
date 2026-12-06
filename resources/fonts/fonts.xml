@@ -1,5 +1,6 @@
 <fonts>
     <font id="Numerals" filename="numerals.fnt" antialias="true" />
     <font id="Data" filename="data.fnt" antialias="true" />
-    <font id="Small" filename="small.fnt" antialias="true" />
+    <font id="Stat" filename="stat.fnt" antialias="true" />
+    <font id="Date" filename="date.fnt" antialias="true" />
 </fonts>
