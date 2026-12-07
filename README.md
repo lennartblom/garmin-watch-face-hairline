@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/banner.png" alt="Hairline watch face, active and low power" width="100%">
+  <img src="docs/store/hero-1440x720.png" alt="Hairline, an analog watch face" width="100%">
 </p>
 
 <h1 align="center">Hairline</h1>
@@ -27,6 +27,18 @@
 | **Battery** | A minimal four-cell pill with no percentage. The cells take the accent colour at 20 % or less. Battery days can optionally be shown underneath. |
 | **Date** | The weekday written out in full (English or German), then `2026 Dec 7`. |
 | **Digital time** | A small `HH:MM:SS` line that ticks every second, **even in low power**, which makes it handy as a shot timer at the espresso machine. It can also show minutes only or be switched off (see below). |
+
+## Accent colours
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/store/screen-1-orange.png" width="150" alt="Orange"><br><sub>Orange · recovery + steps</sub></td>
+    <td align="center"><img src="docs/store/screen-2-blue.png" width="150" alt="Blue"><br><sub>Blue · Body Battery, battery days</sub></td>
+    <td align="center"><img src="docs/store/screen-3-violet.png" width="150" alt="Violet"><br><sub>Violet · heart rate + intensity</sub></td>
+    <td align="center"><img src="docs/store/screen-4-green.png" width="150" alt="Green"><br><sub>Green · sunrise + calories</sub></td>
+    <td align="center"><img src="docs/store/screen-5-red.png" width="150" alt="Red"><br><sub>Red · stress + floors</sub></td>
+  </tr>
+</table>
 
 ## Customise on the watch
 
@@ -96,6 +108,7 @@ source/FaceApp.mc       app entry point
 resources/fonts/        bundled bitmap fonts (fallback for devices without vector fonts)
 tools/make_font.py      generates BMFont files from a TTF
 docs/                   README images
+docs/store/             Connect IQ Store assets (cover 500×500, hero 1440×720, screenshots, all < 150 KB)
 ```
 
 On the fenix 8 the face uses Garmin's built-in vector fonts (Bionic for the numerals, Roboto Condensed for text). The bundled bitmap fonts are Barlow Condensed, Jost and Rajdhani, all under the SIL Open Font License. Their licence files are included.
