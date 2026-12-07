@@ -49,8 +49,8 @@ class FaceView extends WatchUi.WatchFace {
     private var _clockMode as Number = CLOCK_SECONDS;
     private var _batteryDays as Boolean = false;
     // Complication type per slot, or null for an empty slot.
-    private var _left as Number? = 27;   // COMPLICATION_TYPE_RECOVERY_TIME
-    private var _right as Number? = 1;   // COMPLICATION_TYPE_STEPS
+    private var _left as Number? = Complications.COMPLICATION_TYPE_RECOVERY_TIME as Number;
+    private var _right as Number? = Complications.COMPLICATION_TYPE_STEPS as Number;
     // Slot the editor is currently animating; the face leaves it out.
     private var _editingSlot as Number? = null;
     private var _numerals as FontType?;
