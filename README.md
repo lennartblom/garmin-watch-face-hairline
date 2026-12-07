@@ -121,3 +121,7 @@ On the fenix 8 the face uses Garmin's built-in vector fonts (Bionic for the nume
 
 - Targets 260 × 260 MIP screens (fenix 7 / fenix 8 Solar 47 mm). All colours stay inside the 64-colour MIP palette.
 - *fēnix* is a trademark of Garmin. The wordmark on the dial is only in the personal build; the store package is built without it.
+
+## License
+
+Code and images: [MIT](LICENSE). The bundled fonts keep their own licence, the SIL Open Font License 1.1 (see `resources/fonts/OFL-*.txt`).
