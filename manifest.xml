@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
 <iq:manifest version="3" xmlns:iq="http://www.garmin.com/xml/connectiq">
-    <iq:application id="c0d2d9bead84479a9439b7c4b1f32f3a" type="watchface" name="@Strings.AppName" entry="FaceApp" launcherIcon="@Drawables.LauncherIcon" minApiLevel="3.2.0" version="1.0.0">
+    <iq:application id="2de02fc61eb540379e1674e3b11c3b4d" type="watchface" name="@Strings.AppName" entry="FaceApp" launcherIcon="@Drawables.LauncherIcon" minApiLevel="3.2.0" version="1.0.0">
         <iq:products>
             <!-- 260x260 MIP. Other 260 px MIP watches can be added once their
                  device files are installed in the SDK Manager. -->
