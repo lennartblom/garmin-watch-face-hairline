@@ -1,1 +1,3 @@
+# Personal build (sideload): with the FENIX wordmark.
 project.manifest = manifest.xml
+base.excludeAnnotations = store

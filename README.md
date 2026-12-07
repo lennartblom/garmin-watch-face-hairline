@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/store/hero-1440x720.png" alt="Hairline, an analog watch face" width="100%">
+  <img src="docs/hero.png" alt="Hairline, an analog watch face" width="100%">
 </p>
 
 <h1 align="center">Hairline</h1>
@@ -32,11 +32,11 @@
 
 <table>
   <tr>
-    <td align="center"><img src="docs/store/screen-1-orange.png" width="150" alt="Orange"><br><sub>Orange · recovery + steps</sub></td>
-    <td align="center"><img src="docs/store/screen-2-blue.png" width="150" alt="Blue"><br><sub>Blue · Body Battery, battery days</sub></td>
-    <td align="center"><img src="docs/store/screen-3-violet.png" width="150" alt="Violet"><br><sub>Violet · heart rate + intensity</sub></td>
-    <td align="center"><img src="docs/store/screen-4-green.png" width="150" alt="Green"><br><sub>Green · sunrise + calories</sub></td>
-    <td align="center"><img src="docs/store/screen-5-red.png" width="150" alt="Red"><br><sub>Red · stress + floors</sub></td>
+    <td align="center"><img src="docs/gallery/orange.png" width="150" alt="Orange"><br><sub>Orange · recovery + steps</sub></td>
+    <td align="center"><img src="docs/gallery/blue.png" width="150" alt="Blue"><br><sub>Blue · Body Battery, battery days</sub></td>
+    <td align="center"><img src="docs/gallery/violet.png" width="150" alt="Violet"><br><sub>Violet · heart rate + intensity</sub></td>
+    <td align="center"><img src="docs/gallery/green.png" width="150" alt="Green"><br><sub>Green · sunrise + calories</sub></td>
+    <td align="center"><img src="docs/gallery/red.png" width="150" alt="Red"><br><sub>Red · stress + floors</sub></td>
   </tr>
 </table>
 
@@ -90,9 +90,11 @@ monkeydo bin/face.prg fenix8solar47mm
 ```
 
 ```bash
-# release build (-O 1: the default optimiser crashes the compiler on this project)
-monkeyc -d fenix8solar47mm -r -O 1 -f monkey.jungle -o bin/Hairline.prg -y developer_key.der
+# release: bin/Hairline.prg (personal, with wordmark) + bin/Hairline.iq (store, without)
+tools/build.sh
 ```
+
+Two jungle files pick the variant: `monkey.jungle` keeps the fēnix wordmark for your own watch, and `store.jungle` leaves it out for the Connect IQ Store (`(:brand)` / `(:store)` annotations in `FaceView.mc`). Both use `-O 1`, because the default optimiser crashes the compiler on this project.
 
 ### Install on the watch
 
@@ -108,7 +110,9 @@ source/FaceApp.mc       app entry point
 resources/fonts/        bundled bitmap fonts (fallback for devices without vector fonts)
 tools/make_font.py      generates BMFont files from a TTF
 docs/                   README images
-docs/store/             Connect IQ Store assets (cover 500×500, hero 1440×720, screenshots, all < 150 KB)
+docs/store/             Connect IQ Store assets (cover 500×500, hero 1440×720, screenshots, all < 150 KB) + listing texts
+docs/gallery/           README gallery
+tools/build.sh          builds the sideload .prg and the store .iq
 ```
 
 On the fenix 8 the face uses Garmin's built-in vector fonts (Bionic for the numerals, Roboto Condensed for text). The bundled bitmap fonts are Barlow Condensed, Jost and Rajdhani, all under the SIL Open Font License. Their licence files are included.
@@ -116,4 +120,4 @@ On the fenix 8 the face uses Garmin's built-in vector fonts (Bionic for the nume
 ## Notes
 
 - Targets 260 × 260 MIP screens (fenix 7 / fenix 8 Solar 47 mm). All colours stay inside the 64-colour MIP palette.
-- *fēnix* is a trademark of Garmin. The wordmark on the dial is meant for personal use. Set `SHOW_BRAND = false` in `FaceView.mc` before publishing.
+- *fēnix* is a trademark of Garmin. The wordmark on the dial is only in the personal build; the store package is built without it.

@@ -29,9 +29,10 @@ class FaceView extends WatchUi.WatchFace {
     const SLOT_LEFT = 1;
     const SLOT_RIGHT = 2;
 
-    // Wordmark under the battery. "fenix" is a Garmin trademark: fine on your
-    // own watch, but switch it off before publishing to the Connect IQ Store.
-    const SHOW_BRAND = true;
+    // Wordmark under the battery. "fenix" is a Garmin trademark: shown in the
+    // personal build (monkey.jungle), left out of the store build (store.jungle).
+    (:brand) const SHOW_BRAND = true;
+    (:store) const SHOW_BRAND = false;
 
     // Typography: 0 = bundled bitmap fonts (Barlow / Jost),
     // 1 = Garmin system font Roboto Condensed, 2 = Bionic numerals + Roboto Condensed.
