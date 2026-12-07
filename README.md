@@ -1,12 +1,12 @@
 <p align="center">
-  <img src="docs/banner.png" alt="Orange Analog watch face, active and low power" width="100%">
+  <img src="docs/banner.png" alt="Hairline watch face, active and low power" width="100%">
 </p>
 
-<h1 align="center">Orange Analog</h1>
+<h1 align="center">Hairline</h1>
 
 <p align="center">
-  A quiet, dark analog watch face for Garmin MIP watches.<br>
-  Thin hands, grey details, one orange accent.
+  <b>An analog watch face</b> for Garmin MIP watches.<br>
+  Thin hands, hairline arcs, grey details and a single accent colour.
 </p>
 
 ---
@@ -22,21 +22,20 @@
 
 | Element | Details |
 | --- | --- |
-| **Hands** | Round-capped stick hands with a thin black halo. The orange seconds hand appears only while the watch is awake. |
-| **Steps** (right, near the 3) | Footprint icon and count (`7428`, `12.6k`). A hairline arc fills toward the goal, and its end mark turns orange once the goal is reached. |
-| **Recovery** (left, near the 9) | Recovery time in hours (`18h`), with an arc counting down from Garmin's 96 h maximum. |
-| **Battery** | A minimal four-cell pill with no percentage. The cells turn orange at 20 % or less. |
+| **Hands** | Round-capped stick hands with a thin black halo. The seconds hand, in the accent colour, appears only while the watch is awake. |
+| **Data fields** (left and right) | Recovery time (`18h`) and steps (`7428`, `12.6k`) by default; other values can be chosen in the editor. Each field has an icon, and fields with a range get a hairline arc whose end mark lights up in the accent colour once the goal is reached. |
+| **Battery** | A minimal four-cell pill with no percentage. The cells take the accent colour at 20 % or less. Battery days can optionally be shown underneath. |
 | **Date** | The weekday written out in full (English or German), then `2026 Dec 7`. |
 | **Digital time** | A small `HH:MM:SS` line that ticks every second, **even in low power**, which makes it handy as a shot timer at the espresso machine. It can also show minutes only or be switched off (see below). |
 
 ## Customise on the watch
 
-The face supports the **native on-device watch face editor** of the fēnix 8 (Connect IQ API 5.1+). You don't need the Connect IQ phone app for this. To open it, long-press the watch face, choose *Watch Face*, pick Orange Analog and choose *Customise*. You can save up to four configurations as separate faces.
+The face supports the **native on-device watch face editor** of the fēnix 8 (Connect IQ API 5.1+). You don't need the Connect IQ phone app for this. To open it, long-press the watch face, choose *Watch Face*, pick Hairline and choose *Customise*. You can save up to four configurations as separate faces.
 
 | Option | Choices |
 | --- | --- |
 | **Data fields** (left and right) | Recovery time · Steps · Heart rate · Body Battery · Stress · Calories · Floors climbed · Intensity minutes · Sunrise · Sunset · Notifications · *empty* (the unnamed last entry) |
-| **Style** | Digital time with seconds / without seconds / off, each with or without **battery days** next to the battery icon |
+| **Style** | Digital time with seconds / without seconds / off, each with or without **battery days** centred under the battery icon |
 | **Accent colour** | Orange (default) · Red · Amber · Green · Blue · Violet |
 
 The accent colour tints the seconds hand, the hub, the quarter ticks, the goal marks and the low-battery cells. Fields with a natural range draw a hairline arc: steps and floors (daily goal), intensity minutes (weekly goal), Body Battery and stress (0–100), and recovery (96 h). Defaults are recovery on the left, steps on the right, seconds on and orange.
@@ -65,6 +64,8 @@ The tap areas are invisible and sit on top of the existing elements. If the firm
 
 In low power the face redraws only the small clipped box around the digital time each second. If a hand happens to pass through that box, its part inside the box is drawn again. Each of these updates takes about 10 ms in the simulator, well within Garmin's partial-update budget.
 
+**Battery:** the per-second updates cost a little extra. If you don't need the seconds, choose a style without seconds in the editor and these updates stop completely.
+
 ## Build
 
 Requires the [Connect IQ SDK](https://developer.garmin.com/connect-iq/sdk/) (tested with 9.3) and a developer key.
@@ -78,12 +79,12 @@ monkeydo bin/face.prg fenix8solar47mm
 
 ```bash
 # release build (-O 1: the default optimiser crashes the compiler on this project)
-monkeyc -d fenix8solar47mm -r -O 1 -f monkey.jungle -o bin/OrangeAnalog.prg -y developer_key.der
+monkeyc -d fenix8solar47mm -r -O 1 -f monkey.jungle -o bin/Hairline.prg -y developer_key.der
 ```
 
 ### Install on the watch
 
-Connect the watch over USB and copy `bin/OrangeAnalog.prg` to `GARMIN/Apps` (on macOS, for example with [OpenMTP](https://openmtp.ganeshrvel.com/)). After you unplug, the watch installs the file and removes it from that folder, so it disappearing is expected. The face then shows up in the watch face list.
+Connect the watch over USB and copy `bin/Hairline.prg` to `GARMIN/Apps` (on macOS, for example with [OpenMTP](https://openmtp.ganeshrvel.com/)). After you unplug, the watch installs the file and removes it from that folder, so it disappearing is expected. The face then shows up in the watch face list.
 
 ## Project layout
 

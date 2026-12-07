@@ -163,9 +163,18 @@ class FaceView extends WatchUi.WatchFace {
             drawField(dc, SLOT_RIGHT, _right);
         }
 
-        drawBattery(dc, cx, cy - (r * 0.40).toNumber());
+        // Battery under the 12; with battery days the stack battery / days /
+        // wordmark spreads out a little so everything stays on the centre line.
+        var by = cy - (r * 0.40).toNumber();
+        var days = batteryDaysText();
+        if (days != null) {
+            drawBattery(dc, cx, by - 7);
+            drawSpaced(dc, cx, by + 5, _time != null ? _time : _data, days, 1);
+        } else {
+            drawBattery(dc, cx, by);
+        }
         if (SHOW_BRAND) {
-            drawBrand(dc, cx, cy - (r * 0.40).toNumber() + 21);
+            drawBrand(dc, cx, by + (days != null ? 24 : 21));
         }
         drawDate(dc, cx, cy + (r * 0.33).toNumber());
         drawHands(dc, cx, cy, r);
@@ -503,23 +512,13 @@ class FaceView extends WatchUi.WatchFace {
 
     // Slim horizontal pill with a small nub and four cells inside;
     // the cells turn to the accent colour when the battery runs low.
-    // Optionally followed by the estimated days left ("12d").
     private function drawBattery(dc as Dc, x as Number, y as Number) as Void {
-        var stats = System.getSystemStats();
-        var pct = stats.battery;
+        var pct = System.getSystemStats().battery;
         var bw = 23;
         var bh = 9;
         var top = y - bh / 2;
 
-        var days = null;
-        var font = _time != null ? _time : _data;
-        var gap = 5;
-        if (_batteryDays && (stats has :batteryInDays) && stats.batteryInDays != null) {
-            days = stats.batteryInDays.toNumber().toString() + "d";
-        }
-        var tw = days == null ? 0 : dc.getTextWidthInPixels(days, font) + gap;
-        // centre the icon (+ days) under the 12
-        var left = x - (bw + 3 + tw) / 2;
+        var left = x - (bw + 3) / 2;
 
         dc.setColor(TRACK, Graphics.COLOR_TRANSPARENT);
         dc.setPenWidth(1);
@@ -535,12 +534,18 @@ class FaceView extends WatchUi.WatchFace {
         for (var i = 0; i < cells; i++) {
             dc.fillRectangle(left + 2 + i * 5, top + 2, 4, bh - 4);
         }
+    }
 
-        if (days != null) {
-            dc.setColor(DIM, Graphics.COLOR_TRANSPARENT);
-            dc.drawText(left + bw + 3 + gap, y, font, days,
-                Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
+    // "12d" when the style asks for battery days and the device knows them.
+    private function batteryDaysText() as String? {
+        if (!_batteryDays) {
+            return null;
         }
+        var stats = System.getSystemStats();
+        if (!(stats has :batteryInDays) || stats.batteryInDays == null) {
+            return null;
+        }
+        return stats.batteryInDays.toNumber().toString() + "d";
     }
 
     // Weekday written out, then "2026 Dec 6", then a small digital time.
