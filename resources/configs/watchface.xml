@@ -1,0 +1,58 @@
+<resources>
+    <!-- Native on-device watch face editor (fenix 8 and newer, API 5.1+). -->
+    <watchface-config>
+        <!-- Styles combine the small digital time (seconds / minutes / off)
+             with an optional battery-days readout next to the battery icon. -->
+        <styles>
+            <style id="1" label="@Strings.StyleSec" default="true"/>
+            <style id="2" label="@Strings.StyleSecDays"/>
+            <style id="3" label="@Strings.StyleMin"/>
+            <style id="4" label="@Strings.StyleMinDays"/>
+            <style id="5" label="@Strings.StyleOff"/>
+            <style id="6" label="@Strings.StyleOffDays"/>
+        </styles>
+
+        <!-- 1 = left field (near the 9), 2 = right field (near the 3) -->
+        <data>
+            <complication id="1">
+                <type default="true">Complications.COMPLICATION_TYPE_RECOVERY_TIME</type>
+                <type>Complications.COMPLICATION_TYPE_STEPS</type>
+                <type>Complications.COMPLICATION_TYPE_HEART_RATE</type>
+                <type>Complications.COMPLICATION_TYPE_BODY_BATTERY</type>
+                <type>Complications.COMPLICATION_TYPE_STRESS</type>
+                <type>Complications.COMPLICATION_TYPE_CALORIES</type>
+                <type>Complications.COMPLICATION_TYPE_FLOORS_CLIMBED</type>
+                <type>Complications.COMPLICATION_TYPE_INTENSITY_MINUTES</type>
+                <type>Complications.COMPLICATION_TYPE_SUNRISE</type>
+                <type>Complications.COMPLICATION_TYPE_SUNSET</type>
+                <type>Complications.COMPLICATION_TYPE_NOTIFICATION_COUNT</type>
+                <type>Complications.COMPLICATION_TYPE_INVALID</type>
+            </complication>
+            <complication id="2">
+                <type default="true">Complications.COMPLICATION_TYPE_STEPS</type>
+                <type>Complications.COMPLICATION_TYPE_RECOVERY_TIME</type>
+                <type>Complications.COMPLICATION_TYPE_HEART_RATE</type>
+                <type>Complications.COMPLICATION_TYPE_BODY_BATTERY</type>
+                <type>Complications.COMPLICATION_TYPE_STRESS</type>
+                <type>Complications.COMPLICATION_TYPE_CALORIES</type>
+                <type>Complications.COMPLICATION_TYPE_FLOORS_CLIMBED</type>
+                <type>Complications.COMPLICATION_TYPE_INTENSITY_MINUTES</type>
+                <type>Complications.COMPLICATION_TYPE_SUNRISE</type>
+                <type>Complications.COMPLICATION_TYPE_SUNSET</type>
+                <type>Complications.COMPLICATION_TYPE_NOTIFICATION_COUNT</type>
+                <type>Complications.COMPLICATION_TYPE_INVALID</type>
+            </complication>
+        </data>
+
+        <!-- Accent: seconds hand, hub, quarter ticks, goal marks, low battery.
+             All inside the MIP 64-colour palette. -->
+        <accentColors>
+            <color label="@Strings.ColorOrange" default="true">0xFF5500</color>
+            <color label="@Strings.ColorRed">0xFF0000</color>
+            <color label="@Strings.ColorAmber">0xFFAA00</color>
+            <color label="@Strings.ColorGreen">0x55FF00</color>
+            <color label="@Strings.ColorBlue">0x00AAFF</color>
+            <color label="@Strings.ColorViolet">0xAA55FF</color>
+        </accentColors>
+    </watchface-config>
+</resources>

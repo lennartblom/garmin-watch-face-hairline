@@ -1,4 +1,7 @@
+import Toybox.Activity;
 import Toybox.ActivityMonitor;
+import Toybox.Application;
+import Toybox.Complications;
 import Toybox.Graphics;
 import Toybox.Lang;
 import Toybox.Math;
@@ -15,7 +18,16 @@ class FaceView extends WatchUi.WatchFace {
     const FG = 0xFFFFFF;
     const DIM = 0xAAAAAA;
     const TRACK = 0x555555;
-    const ACCENT = 0xFF5500;
+    const DEFAULT_ACCENT = 0xFF5500;
+
+    // Digital time modes (picked via the style in the watch face editor)
+    const CLOCK_SECONDS = 0;
+    const CLOCK_MINUTES = 1;
+    const CLOCK_OFF = 2;
+
+    // Field slots, also the complication ids in resources/configs/watchface.xml
+    const SLOT_LEFT = 1;
+    const SLOT_RIGHT = 2;
 
     // Wordmark under the battery. "fenix" is a Garmin trademark: fine on your
     // own watch, but switch it off before publishing to the Connect IQ Store.
@@ -30,10 +42,17 @@ class FaceView extends WatchUi.WatchFace {
     // Extra pixels between characters of the stat numbers.
     const STAT_TRACK = 2;
 
-    // 0 = fine block ring, 1 = hairline arc mirroring the steps
-    const RECOVERY_STYLE = 1;
-
     private var _sleeping as Boolean = false;
+
+    // Configuration from the native watch face editor (defaults elsewhere).
+    private var _accent as Number = DEFAULT_ACCENT;
+    private var _clockMode as Number = CLOCK_SECONDS;
+    private var _batteryDays as Boolean = false;
+    // Complication type per slot, or null for an empty slot.
+    private var _left as Number? = 27;   // COMPLICATION_TYPE_RECOVERY_TIME
+    private var _right as Number? = 1;   // COMPLICATION_TYPE_STEPS
+    // Slot the editor is currently animating; the face leaves it out.
+    private var _editingSlot as Number? = null;
     private var _numerals as FontType?;
     private var _data as FontType?;
     private var _date as FontType?;
@@ -47,7 +66,58 @@ class FaceView extends WatchUi.WatchFace {
         WatchFace.initialize();
     }
 
+    // Read the active configuration of the native editor, if this device has one.
+    function loadConfig() as Void {
+        if (!(Application has :WatchFaceConfig)) {
+            return;
+        }
+        applyConfig(Application.WatchFaceConfig.getSettings(null));
+    }
+
+    function applyConfig(cfg as Application.WatchFaceConfig.Settings?) as Void {
+        if (cfg == null) {
+            return;
+        }
+        var style = cfg.styleId;
+        if (style == null || style < 1 || style > 6) {
+            style = 1;
+        }
+        _clockMode = (style - 1) / 2;
+        _batteryDays = (style - 1) % 2 == 1;
+
+        var accent = cfg.accentColor;
+        _accent = (accent != null && accent.color != null) ? accent.color as Number : DEFAULT_ACCENT;
+
+        var list = cfg.complicationSettings;
+        if (list != null) {
+            for (var i = 0; i < list.size(); i++) {
+                var ref = list[i];
+                var id = ref.complicationId;
+                var type = id == null ? null : id.getType() as Number;
+                if (type == Complications.COMPLICATION_TYPE_INVALID) {
+                    type = null;
+                }
+                if (ref.uniqueIdentifier == SLOT_LEFT) {
+                    _left = type;
+                } else if (ref.uniqueIdentifier == SLOT_RIGHT) {
+                    _right = type;
+                }
+            }
+        }
+        WatchUi.requestUpdate();
+    }
+
+    function setEditingSlot(slot as Number?) as Void {
+        _editingSlot = slot;
+        WatchUi.requestUpdate();
+    }
+
+    function slotType(slot as Number) as Number? {
+        return slot == SLOT_LEFT ? _left : _right;
+    }
+
     function onLayout(dc as Dc) as Void {
+        loadConfig();
         _numerals = WatchUi.loadResource(Rez.Fonts.Numerals) as FontResource;
         _data = WatchUi.loadResource(Rez.Fonts.Data) as FontResource;
         _date = WatchUi.loadResource(Rez.Fonts.Date) as FontResource;
@@ -81,35 +151,19 @@ class FaceView extends WatchUi.WatchFace {
         dc.setColor(BG, BG);
         dc.clear();
 
-        var info = ActivityMonitor.getInfo();
-
         drawTicks(dc, cx, cy, r);
         drawNumerals(dc, cx, cy, r);
 
-        // Step goal: short hairline arc hugging the 3 (70 -> 110 degrees),
-        // footprints icon and count tucked inside it.
-        var steps = info.steps;
-        drawGauge(dc, cx, cy, r * 0.61, 70, 40, ratio(steps, info.stepGoal));
-        var sx = cx + (r * 0.40).toNumber();
-        var sy = cy;
-        drawFootprints(dc, sx, sy - 10);
-        dc.setColor(FG, Graphics.COLOR_TRANSPARENT);
-        drawStat(dc, sx, sy + 7, formatSteps(steps));
-
-        // Recovery time, counting down from Garmin's 96 h maximum.
-        var rec = info.timeToRecovery;
-        var rx = cx - (r * 0.40).toNumber();
-        if (RECOVERY_STYLE == 0) {
-            drawRecovery(dc, rx, cy, 24, rec);
-        } else {
-            // mirror of the step arc: short hairline hugging the 9
-            drawGauge(dc, cx, cy, r * 0.61, 250, 40, rec == null ? 0.0 : (rec > 96 ? 1.0 : rec / 96.0));
-            drawRecoveryIcon(dc, rx, cy - 9);
-            dc.setColor(FG, Graphics.COLOR_TRANSPARENT);
-            drawStat(dc, rx, cy + 7, rec == null ? "--h" : rec.toString() + "h");
+        // Two data fields hugging the 9 and the 3: icon, value and a short
+        // hairline arc where the value has a natural range.
+        if (_editingSlot != SLOT_LEFT) {
+            drawField(dc, SLOT_LEFT, _left);
+        }
+        if (_editingSlot != SLOT_RIGHT) {
+            drawField(dc, SLOT_RIGHT, _right);
         }
 
-        drawBattery(dc, cx - 13, cy - (r * 0.40).toNumber());
+        drawBattery(dc, cx, cy - (r * 0.40).toNumber());
         if (SHOW_BRAND) {
             drawBrand(dc, cx, cy - (r * 0.40).toNumber() + 21);
         }
@@ -122,6 +176,9 @@ class FaceView extends WatchUi.WatchFace {
     // seconds of the digital time ticking (handy as a shot timer). Hands that
     // pass through the box are redrawn inside the clip so they stay intact.
     function onPartialUpdate(dc as Dc) as Void {
+        if (_clockMode != CLOCK_SECONDS) {
+            return;
+        }
         var font = _time != null ? _time : _data;
         var bw = dc.getTextWidthInPixels("00:00:00", font) + 14;
         var bh = dc.getFontHeight(font) + 2;
@@ -157,7 +214,7 @@ class FaceView extends WatchUi.WatchFace {
             var quarter = (i % 15 == 0);
             var len = quarter ? r * 0.09 : (major ? r * 0.07 : r * 0.035);
             dc.setPenWidth(quarter ? 3 : 2);
-            dc.setColor(quarter ? ACCENT : (major ? FG : TRACK), Graphics.COLOR_TRANSPARENT);
+            dc.setColor(quarter ? _accent : (major ? FG : TRACK), Graphics.COLOR_TRANSPARENT);
             var s = Math.sin(a);
             var c = Math.cos(a);
             var outer = r - 2;
@@ -191,7 +248,7 @@ class FaceView extends WatchUi.WatchFace {
 
         // Fine limit marks across both ends; the goal end turns orange once reached.
         limitTick(dc, cx, cy, startClock, rad - 3, rad + 3, DIM);
-        limitTick(dc, cx, cy, startClock + span, rad - 3, rad + 3, frac >= 1.0 ? ACCENT : DIM);
+        limitTick(dc, cx, cy, startClock + span, rad - 3, rad + 3, frac >= 1.0 ? _accent : DIM);
 
         if (frac <= 0.0) {
             return;
@@ -223,38 +280,174 @@ class FaceView extends WatchUi.WatchFace {
 
     // ---- data -------------------------------------------------------------
 
-    // Small radial subdial: 270 degrees of short segments (open at the
-    // bottom), lit orange up to the goal, with a bolt icon and the value.
-    // 10 slim rounded blocks along a 270 degree ring (7:30 -> 4:30), open at
-    // the bottom. Lit blocks show how much of the 96 h maximum is left.
-    private function drawRecovery(dc as Dc, x as Number, y as Number, rad as Number,
-                                  hours as Number?) as Void {
-        var segs = 10;
-        var gap = 14.0;
-        var seg = (270.0 - gap * (segs - 1)) / segs;
-        var rr = rad.toFloat();
-        var h = hours == null ? 0 : hours;
-        var lit = Math.ceil(h * segs / 96.0).toNumber();
-        if (lit > segs) {
-            lit = segs;
-        }
-        dc.setPenWidth(2);
-        for (var i = 0; i < segs; i++) {
-            var s0 = 225.0 + i * (seg + gap);
-            var s1 = s0 + seg;
-            dc.setColor(i < lit ? DIM : TRACK, Graphics.COLOR_TRANSPARENT);
-            dc.drawArc(x, y, rad, Graphics.ARC_CLOCKWISE,
-                norm((90 - s0).toNumber()), norm((90 - s1).toNumber()));
-            dot(dc, x, y, s0, rr, 1.0);
-            dot(dc, x, y, s1, rr, 1.0);
-        }
+    // ---- configurable fields ---------------------------------------------
 
-        drawRecoveryIcon(dc, x, y - 7);
-        dc.setColor(FG, Graphics.COLOR_TRANSPARENT);
-        drawStat(dc, x, y + 8, hours == null ? "--h" : h.toString() + "h");
+    // Centre of a field and the clock angle where its arc starts.
+    function fieldCenter(slot as Number) as [Number, Number] {
+        var s = System.getDeviceSettings();
+        var r = (s.screenWidth < s.screenHeight ? s.screenWidth : s.screenHeight) / 2;
+        var off = (r * 0.40).toNumber();
+        return [s.screenWidth / 2 + (slot == SLOT_LEFT ? -off : off), s.screenHeight / 2];
+    }
+
+    function drawField(dc as Dc, slot as Number, type as Number?) as Void {
+        if (type == null) {
+            return;
+        }
+        var w = dc.getWidth();
+        var h = dc.getHeight();
+        var r = (w < h ? w : h) / 2;
+        var c = fieldCenter(slot);
+        var data = fieldData(type);
+        var frac = data[1];
+        if (frac != null) {
+            // right arc hugs the 3 (70 -> 110), left arc the 9 (250 -> 290)
+            drawGauge(dc, w / 2, h / 2, r * 0.61, slot == SLOT_LEFT ? 250 : 70, 40, frac as Float);
+        }
+        drawIcon(dc, type, c[0], c[1] - 9);
+        drawStat(dc, c[0], c[1] + 7, data[0] as String);
+    }
+
+    // [text, arc fraction or null]
+    private function fieldData(type as Number) as [String, Float?] {
+        var info = ActivityMonitor.getInfo();
+        switch (type) {
+            case Complications.COMPLICATION_TYPE_STEPS:
+                return [formatSteps(info.steps), ratio(info.steps, info.stepGoal)];
+            case Complications.COMPLICATION_TYPE_RECOVERY_TIME: {
+                var rec = info.timeToRecovery;
+                if (rec == null) {
+                    return ["--h", 0.0];
+                }
+                return [rec.toString() + "h", rec > 96 ? 1.0 : rec / 96.0];
+            }
+            case Complications.COMPLICATION_TYPE_HEART_RATE: {
+                var hr = Activity.getActivityInfo().currentHeartRate;
+                if (hr == null) {
+                    hr = complicationValue(type);
+                }
+                return [hr == null ? "--" : hr.toString(), null];
+            }
+            case Complications.COMPLICATION_TYPE_BODY_BATTERY:
+            case Complications.COMPLICATION_TYPE_STRESS: {
+                var v = complicationValue(type);
+                return [v == null ? "--" : v.toString(), v == null ? 0.0 : ratio(v, 100)];
+            }
+            case Complications.COMPLICATION_TYPE_CALORIES:
+                return [formatSteps(info.calories), null];
+            case Complications.COMPLICATION_TYPE_FLOORS_CLIMBED: {
+                var fl = (info has :floorsClimbed) ? info.floorsClimbed : null;
+                var goal = (info has :floorsClimbedGoal) ? info.floorsClimbedGoal : null;
+                return [fl == null ? "--" : fl.toString(), ratio(fl, goal)];
+            }
+            case Complications.COMPLICATION_TYPE_INTENSITY_MINUTES: {
+                var wk = (info has :activeMinutesWeek) ? info.activeMinutesWeek : null;
+                var mins = wk == null ? null : wk.total;
+                var goal = (info has :activeMinutesWeekGoal) ? info.activeMinutesWeekGoal : null;
+                return [mins == null ? "--" : mins.toString(), ratio(mins, goal)];
+            }
+            case Complications.COMPLICATION_TYPE_SUNRISE:
+            case Complications.COMPLICATION_TYPE_SUNSET: {
+                var secs = complicationValue(type);
+                return [secs == null ? "--:--" : hhmm(secs / 3600, (secs % 3600) / 60), null];
+            }
+            case Complications.COMPLICATION_TYPE_NOTIFICATION_COUNT:
+                return [System.getDeviceSettings().notificationCount.toString(), null];
+        }
+        var v = complicationValue(type);
+        return [v == null ? "--" : v.toString(), null];
+    }
+
+    private function complicationValue(type as Number) as Number? {
+        if (!(Toybox has :Complications)) {
+            return null;
+        }
+        try {
+            var v = Complications.getComplication(new Complications.Id(type as Complications.Type)).value;
+            if (v instanceof Number) {
+                return v;
+            }
+            if (v instanceof Float || v instanceof Double || v instanceof Long) {
+                return v.toNumber();
+            }
+        } catch (e) {
+        }
+        return null;
     }
 
     // ---- icons ------------------------------------------------------------
+
+    private function drawIcon(dc as Dc, type as Number, x as Number, y as Number) as Void {
+        dc.setColor(FG, Graphics.COLOR_TRANSPARENT);
+        dc.setPenWidth(1);
+        switch (type) {
+            case Complications.COMPLICATION_TYPE_STEPS:
+                drawFootprints(dc, x, y - 1);
+                break;
+            case Complications.COMPLICATION_TYPE_RECOVERY_TIME:
+                drawRecoveryIcon(dc, x, y);
+                break;
+            case Complications.COMPLICATION_TYPE_HEART_RATE:
+                dc.fillCircle(x - 3, y - 2, 3);
+                dc.fillCircle(x + 3, y - 2, 3);
+                dc.fillPolygon([[x - 6, y - 1], [x + 6, y - 1], [x, y + 5]]);
+                break;
+            case Complications.COMPLICATION_TYPE_BODY_BATTERY:
+                // upright battery with a lightning bolt
+                dc.drawRoundedRectangle(x - 4, y - 5, 9, 12, 2);
+                dc.fillRectangle(x - 1, y - 7, 3, 2);
+                dc.fillPolygon([[x + 1, y - 3], [x - 2, y + 1], [x, y + 1], [x - 1, y + 5], [x + 3, y], [x + 1, y]]);
+                break;
+            case Complications.COMPLICATION_TYPE_STRESS:
+                // small zig-zag wave
+                dc.drawLine(x - 7, y + 1, x - 4, y + 1);
+                dc.drawLine(x - 4, y + 1, x - 2, y - 4);
+                dc.drawLine(x - 2, y - 4, x + 1, y + 5);
+                dc.drawLine(x + 1, y + 5, x + 3, y + 1);
+                dc.drawLine(x + 3, y + 1, x + 7, y + 1);
+                break;
+            case Complications.COMPLICATION_TYPE_CALORIES:
+                // flame
+                dc.fillPolygon([[x, y - 7], [x + 4, y - 2], [x + 5, y + 2], [x + 3, y + 5], [x - 3, y + 5],
+                                [x - 5, y + 2], [x - 4, y - 1], [x - 2, y + 1]]);
+                break;
+            case Complications.COMPLICATION_TYPE_FLOORS_CLIMBED:
+                // stairs
+                dc.setPenWidth(2);
+                dc.drawLine(x - 6, y + 5, x - 6, y + 1);
+                dc.drawLine(x - 6, y + 1, x - 2, y + 1);
+                dc.drawLine(x - 2, y + 1, x - 2, y - 3);
+                dc.drawLine(x - 2, y - 3, x + 2, y - 3);
+                dc.drawLine(x + 2, y - 3, x + 2, y - 7);
+                dc.drawLine(x + 2, y - 7, x + 6, y - 7);
+                break;
+            case Complications.COMPLICATION_TYPE_INTENSITY_MINUTES:
+                // lightning bolt
+                dc.fillPolygon([[x + 2, y - 7], [x - 4, y + 1], [x, y + 1], [x - 2, y + 6], [x + 4, y - 2], [x, y - 2]]);
+                break;
+            case Complications.COMPLICATION_TYPE_SUNRISE:
+            case Complications.COMPLICATION_TYPE_SUNSET: {
+                // half sun on the horizon with a small chevron above
+                dc.drawLine(x - 7, y + 4, x + 8, y + 4);
+                dc.drawArc(x, y + 4, 4, Graphics.ARC_COUNTER_CLOCKWISE, 0, 180);
+                var up = type == Complications.COMPLICATION_TYPE_SUNRISE;
+                var ty = up ? y - 6 : y - 3;
+                var dy = up ? 2 : -2;
+                dc.drawLine(x - 2, ty + dy, x, ty);
+                dc.drawLine(x, ty, x + 2, ty + dy);
+                break;
+            }
+            case Complications.COMPLICATION_TYPE_NOTIFICATION_COUNT:
+                // envelope
+                dc.drawRectangle(x - 6, y - 4, 13, 9);
+                dc.drawLine(x - 6, y - 4, x, y + 1);
+                dc.drawLine(x, y + 1, x + 6, y - 4);
+                break;
+            default:
+                dc.fillCircle(x, y, 2);
+        }
+    }
+
 
     // Circular arrow around a small plus, like Garmin's recovery symbol.
     private function drawRecoveryIcon(dc as Dc, x as Number, y as Number) as Void {
@@ -309,12 +502,24 @@ class FaceView extends WatchUi.WatchFace {
     }
 
     // Slim horizontal pill with a small nub and four cells inside;
-    // the cells turn orange when the battery runs low. No numbers.
-    private function drawBattery(dc as Dc, left as Number, y as Number) as Void {
-        var pct = System.getSystemStats().battery;
+    // the cells turn to the accent colour when the battery runs low.
+    // Optionally followed by the estimated days left ("12d").
+    private function drawBattery(dc as Dc, x as Number, y as Number) as Void {
+        var stats = System.getSystemStats();
+        var pct = stats.battery;
         var bw = 23;
         var bh = 9;
         var top = y - bh / 2;
+
+        var days = null;
+        var font = _time != null ? _time : _data;
+        var gap = 5;
+        if (_batteryDays && (stats has :batteryInDays) && stats.batteryInDays != null) {
+            days = stats.batteryInDays.toNumber().toString() + "d";
+        }
+        var tw = days == null ? 0 : dc.getTextWidthInPixels(days, font) + gap;
+        // centre the icon (+ days) under the 12
+        var left = x - (bw + 3 + tw) / 2;
 
         dc.setColor(TRACK, Graphics.COLOR_TRANSPARENT);
         dc.setPenWidth(1);
@@ -326,9 +531,15 @@ class FaceView extends WatchUi.WatchFace {
         if (cells > 4) {
             cells = 4;
         }
-        dc.setColor(pct <= 20 ? ACCENT : DIM, Graphics.COLOR_TRANSPARENT);
+        dc.setColor(pct <= 20 ? _accent : DIM, Graphics.COLOR_TRANSPARENT);
         for (var i = 0; i < cells; i++) {
             dc.fillRectangle(left + 2 + i * 5, top + 2, 4, bh - 4);
+        }
+
+        if (days != null) {
+            dc.setColor(DIM, Graphics.COLOR_TRANSPARENT);
+            dc.drawText(left + bw + 3 + gap, y, font, days,
+                Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
         }
     }
 
@@ -347,20 +558,18 @@ class FaceView extends WatchUi.WatchFace {
 
         _timeX = x;
         _timeY = y + 23;
-        drawClock(dc, _timeX, _timeY);
+        if (_clockMode != CLOCK_OFF) {
+            drawClock(dc, _timeX, _timeY);
+        }
     }
 
-    // HH:MM:SS, always with seconds (kept alive in low power by onPartialUpdate).
+    // HH:MM:SS (kept alive in low power by onPartialUpdate) or just HH:MM.
     private function drawClock(dc as Dc, x as Number, y as Number) as Void {
         var t = System.getClockTime();
-        var hour = t.hour;
-        if (!System.getDeviceSettings().is24Hour) {
-            hour = hour % 12;
-            if (hour == 0) {
-                hour = 12;
-            }
+        var time = hhmm(t.hour, t.min);
+        if (_clockMode == CLOCK_SECONDS) {
+            time += ":" + t.sec.format("%02d");
         }
-        var time = hour.format("%02d") + ":" + t.min.format("%02d") + ":" + t.sec.format("%02d");
         drawSpaced(dc, x, y, _time != null ? _time : _data, time, 1);
     }
 
@@ -389,10 +598,10 @@ class FaceView extends WatchUi.WatchFace {
 
         if (!_sleeping) {
             var secA = t.sec / 60.0 * 2 * Math.PI;
-            stick(dc, cx, cy, secA, r * 0.86, r * 0.16, 2, ACCENT);
+            stick(dc, cx, cy, secA, r * 0.86, r * 0.16, 2, _accent);
         }
 
-        dc.setColor(ACCENT, Graphics.COLOR_TRANSPARENT);
+        dc.setColor(_accent, Graphics.COLOR_TRANSPARENT);
         dc.fillCircle(cx, cy, 5);
         dc.setColor(BG, Graphics.COLOR_TRANSPARENT);
         dc.fillCircle(cx, cy, 2);
@@ -424,6 +633,16 @@ class FaceView extends WatchUi.WatchFace {
     }
 
     // ---- helpers ------------------------------------------------------------
+
+    private function hhmm(hour as Number, min as Number) as String {
+        if (!System.getDeviceSettings().is24Hour) {
+            hour = hour % 12;
+            if (hour == 0) {
+                hour = 12;
+            }
+        }
+        return hour.format("%02d") + ":" + min.format("%02d");
+    }
 
     private function ratio(value as Number?, goal as Number?) as Float {
         if (value == null || goal == null || goal <= 0) {

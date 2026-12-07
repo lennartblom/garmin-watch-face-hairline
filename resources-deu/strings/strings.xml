@@ -1,0 +1,17 @@
+<strings>
+    <string id="AppName">Orange Analog</string>
+
+    <string id="StyleSec">Uhrzeit mit Sekunden</string>
+    <string id="StyleSecDays">Sekunden + Akku-Tage</string>
+    <string id="StyleMin">Uhrzeit ohne Sekunden</string>
+    <string id="StyleMinDays">Minuten + Akku-Tage</string>
+    <string id="StyleOff">Ohne Digitalzeit</string>
+    <string id="StyleOffDays">Ohne Zeit + Akku-Tage</string>
+
+    <string id="ColorOrange">Orange</string>
+    <string id="ColorRed">Rot</string>
+    <string id="ColorAmber">Bernstein</string>
+    <string id="ColorGreen">Grün</string>
+    <string id="ColorBlue">Blau</string>
+    <string id="ColorViolet">Violett</string>
+</strings>

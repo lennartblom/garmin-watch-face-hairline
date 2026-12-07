@@ -1,3 +1,17 @@
 <strings>
     <string id="AppName">Orange Analog</string>
+
+    <string id="StyleSec">Time with seconds</string>
+    <string id="StyleSecDays">Seconds + battery days</string>
+    <string id="StyleMin">Time without seconds</string>
+    <string id="StyleMinDays">Minutes + battery days</string>
+    <string id="StyleOff">No digital time</string>
+    <string id="StyleOffDays">No time + battery days</string>
+
+    <string id="ColorOrange">Orange</string>
+    <string id="ColorRed">Red</string>
+    <string id="ColorAmber">Amber</string>
+    <string id="ColorGreen">Green</string>
+    <string id="ColorBlue">Blue</string>
+    <string id="ColorViolet">Violet</string>
 </strings>

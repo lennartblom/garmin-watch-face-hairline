@@ -27,7 +27,21 @@
 | **Recovery** (left, near the 9) | Recovery time in hours (`18h`), with an arc counting down from Garmin's 96 h maximum. |
 | **Battery** | A minimal four-cell pill with no percentage. The cells turn orange at 20 % or less. |
 | **Date** | The weekday written out in full (English or German), then `2026 Dec 7`. |
-| **Digital time** | A small `HH:MM:SS` line that ticks every second, **even in low power**, which makes it handy as a shot timer at the espresso machine. |
+| **Digital time** | A small `HH:MM:SS` line that ticks every second, **even in low power**, which makes it handy as a shot timer at the espresso machine. It can also show minutes only or be switched off (see below). |
+
+## Customise on the watch
+
+The face supports the **native on-device watch face editor** of the fēnix 8 (Connect IQ API 5.1+). You don't need the Connect IQ phone app for this. To open it, long-press the watch face, choose *Watch Face*, pick Orange Analog and choose *Customise*. You can save up to four configurations as separate faces.
+
+| Option | Choices |
+| --- | --- |
+| **Data fields** (left and right) | Recovery time · Steps · Heart rate · Body Battery · Stress · Calories · Floors climbed · Intensity minutes · Sunrise · Sunset · Notifications · *empty* (the unnamed last entry) |
+| **Style** | Digital time with seconds / without seconds / off, each with or without **battery days** next to the battery icon |
+| **Accent colour** | Orange (default) · Red · Amber · Green · Blue · Violet |
+
+The accent colour tints the seconds hand, the hub, the quarter ticks, the goal marks and the low-battery cells. Fields with a natural range draw a hairline arc: steps and floors (daily goal), intensity minutes (weekly goal), Body Battery and stress (0–100), and recovery (96 h). Defaults are recovery on the left, steps on the right, seconds on and orange.
+
+On devices without the editor, such as the fēnix 7, the face simply shows these defaults.
 
 ## Touch shortcuts
 
@@ -35,8 +49,7 @@ Like Garmin's own faces, the elements are tappable (fēnix 8 with touch enabled,
 
 | Tap on | Opens |
 | --- | --- |
-| Steps | steps |
-| Recovery | recovery time |
+| Left / right data field | whatever the field shows (steps, Body Battery, …) |
 | Battery / wordmark | battery |
 | Date | calendar |
 | Digital time | sunrise / sunset |
@@ -48,7 +61,7 @@ The tap areas are invisible and sit on top of the existing elements. If the firm
 | State | Full redraw | Seconds hand | Digital seconds |
 | --- | --- | --- | --- |
 | Awake (about 10 s after a wrist turn or button press) | every second | ✅ | ✅ |
-| Low power | once a minute | – | ✅ via `onPartialUpdate` |
+| Low power | once a minute | – | ✅ via `onPartialUpdate` (style "with seconds" only) |
 
 In low power the face redraws only the small clipped box around the digital time each second. If a hand happens to pass through that box, its part inside the box is drawn again. Each of these updates takes about 10 ms in the simulator, well within Garmin's partial-update budget.
 
@@ -76,7 +89,8 @@ Connect the watch over USB and copy `bin/OrangeAnalog.prg` to `GARMIN/Apps` (on 
 
 ```
 source/FaceView.mc      all drawing: dial, gauges, icons, date, hands
-source/FaceDelegate.mc  tap areas that open native views
+source/FaceDelegate.mc  tap areas that open native views + watch face editor hooks
+resources/configs/      options of the native watch face editor
 source/FaceApp.mc       app entry point
 resources/fonts/        bundled bitmap fonts (fallback for devices without vector fonts)
 tools/make_font.py      generates BMFont files from a TTF
