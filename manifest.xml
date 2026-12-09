@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
 <iq:manifest version="3" xmlns:iq="http://www.garmin.com/xml/connectiq">
-    <iq:application id="2de02fc61eb540379e1674e3b11c3b4d" type="watchface" name="@Strings.AppName" entry="FaceApp" launcherIcon="@Drawables.LauncherIcon" minApiLevel="3.2.0" version="1.1.0">
+    <iq:application id="2de02fc61eb540379e1674e3b11c3b4d" type="watchface" name="@Strings.AppName" entry="FaceApp" launcherIcon="@Drawables.LauncherIcon" minApiLevel="3.2.0" version="1.2.0">
         <iq:products>
             <!-- MIP screens only: 260 px and 280 px. -->
             <iq:product id="fenix8solar47mm"/>
