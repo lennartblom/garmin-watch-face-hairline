@@ -120,6 +120,7 @@ On the fenix 8 the face uses Garmin's built-in vector fonts (Bionic for the nume
 ## Notes
 
 - Targets MIP screens: fenix 8 Solar and fenix 9 Pro Solar, 47 mm (260 px) and 51 mm (280 px), plus the Enduro 3 and 4 (280 px, without the fēnix wordmark via `monkey.jungle`). All colours stay inside the 64-colour MIP palette.
+- AMOLED (fenix 8 / 9, 416–466 px): the layout is designed in 260 px "design pixels" and scaled up with `px()`; on MIP the factor is exactly 1, so MIP renders unchanged. In always-on the face switches to a reduced version (hour marks, outlined hands, date, HH:MM, about 2–3 % lit pixels) that drifts a few pixels every minute against burn-in. AMOLED has no per-second updates in always-on, so the ticking seconds only run while the display is awake.
 - *fēnix* is a trademark of Garmin.
 
 ## License

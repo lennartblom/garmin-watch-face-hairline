@@ -10,8 +10,10 @@ import Toybox.Time;
 import Toybox.Time.Gregorian;
 import Toybox.WatchUi;
 
-// Minimal dark analog face for 260/280 px MIP screens (fenix 8 Solar, fenix 9 Pro Solar).
-// Colours stay inside the MIP 64-colour palette so nothing gets dithered.
+// Minimal dark analog face. Designed for 260/280 px MIP screens (fenix 8 Solar,
+// fenix 9 Pro Solar, Enduro); colours stay inside the MIP 64-colour palette.
+// On AMOLED (fenix 8 / 9) every pixel size scales with the screen and the
+// always-on mode draws a reduced face with burn-in protection.
 class FaceView extends WatchUi.WatchFace {
 
     const BG = 0x000000;
@@ -44,6 +46,10 @@ class FaceView extends WatchUi.WatchFace {
     const STAT_TRACK = 2;
 
     private var _sleeping as Boolean = false;
+    // AMOLED: pixel sizes scale with the screen (MIP: always 1.0, so the MIP
+    // layout stays exactly as designed) and always-on needs burn-in care.
+    private var _k as Float = 1.0;
+    private var _burnIn as Boolean = false;
 
     // Configuration from the native watch face editor (defaults elsewhere).
     private var _accent as Number = DEFAULT_ACCENT;
@@ -117,8 +123,19 @@ class FaceView extends WatchUi.WatchFace {
         return slot == SLOT_LEFT ? _left : _right;
     }
 
+    // Design pixels (tuned on 260 px MIP) to screen pixels.
+    function px(n as Numeric) as Number {
+        return Math.round(n * _k).toNumber();
+    }
+
     function onLayout(dc as Dc) as Void {
         loadConfig();
+        var ds = System.getDeviceSettings();
+        _burnIn = (ds has :requiresBurnInProtection) && ds.requiresBurnInProtection;
+        if (_burnIn) {
+            var sr = (dc.getWidth() < dc.getHeight() ? dc.getWidth() : dc.getHeight()) / 2.0;
+            _k = sr / 130.0;
+        }
         _numerals = WatchUi.loadResource(Rez.Fonts.Numerals) as FontResource;
         _data = WatchUi.loadResource(Rez.Fonts.Data) as FontResource;
         _date = WatchUi.loadResource(Rez.Fonts.Date) as FontResource;
@@ -155,6 +172,11 @@ class FaceView extends WatchUi.WatchFace {
         dc.setColor(BG, BG);
         dc.clear();
 
+        if (_sleeping && _burnIn) {
+            drawAlwaysOn(dc, cx, cy, r);
+            return;
+        }
+
         drawTicks(dc, cx, cy, r);
         drawNumerals(dc, cx, cy, r);
 
@@ -172,13 +194,13 @@ class FaceView extends WatchUi.WatchFace {
         var by = cy - (r * 0.40).toNumber();
         var days = batteryDaysText();
         if (days != null) {
-            drawBattery(dc, cx, by - 7);
-            drawSpaced(dc, cx, by + 5, _time != null ? _time : _data, days, 1);
+            drawBattery(dc, cx, by - px(7));
+            drawSpaced(dc, cx, by + px(5), _time != null ? _time : _data, days, px(1));
         } else {
             drawBattery(dc, cx, by);
         }
         if (SHOW_BRAND) {
-            drawBrand(dc, cx, by + (days != null ? 24 : 21));
+            drawBrand(dc, cx, by + px(days != null ? 24 : 21));
         }
         drawDate(dc, cx, cy + (r * 0.33).toNumber());
         drawHands(dc, cx, cy, r);
@@ -189,12 +211,12 @@ class FaceView extends WatchUi.WatchFace {
     // seconds of the digital time ticking (handy as a shot timer). Hands that
     // pass through the box are redrawn inside the clip so they stay intact.
     function onPartialUpdate(dc as Dc) as Void {
-        if (_clockMode != CLOCK_SECONDS) {
+        if (_clockMode != CLOCK_SECONDS || _burnIn) {
             return;
         }
         var font = _time != null ? _time : _data;
-        var bw = dc.getTextWidthInPixels("00:00:00", font) + 14;
-        var bh = dc.getFontHeight(font) + 2;
+        var bw = dc.getTextWidthInPixels("00:00:00", font) + px(14);
+        var bh = dc.getFontHeight(font) + px(2);
         dc.setClip(_timeX - bw / 2, _timeY - bh / 2, bw, bh);
         if (dc has :setAntiAlias) {
             dc.setAntiAlias(true);
@@ -218,6 +240,63 @@ class FaceView extends WatchUi.WatchFace {
         WatchUi.requestUpdate();
     }
 
+    // ---- AMOLED always-on --------------------------------------------------
+
+    // Reduced face for AMOLED always-on: hour marks, outlined hands, date and
+    // HH:MM only, far below the 10 % lit-pixel limit. Everything drifts a few
+    // pixels each minute so no pixel stays lit for long (burn-in protection).
+    private function drawAlwaysOn(dc as Dc, cx as Number, cy as Number, r as Number) as Void {
+        var t = System.getClockTime();
+        var drift = [0, 2, 4, 2, 0, -2, -4, -2];
+        cx += px(drift[t.min % 8]);
+        cy += px(drift[(t.min + 2) % 8]);
+        r -= px(4);
+
+        for (var i = 0; i < 12; i++) {
+            var a = i * Math.PI / 6.0;
+            var quarter = (i % 3 == 0);
+            var len = quarter ? r * 0.08 : r * 0.05;
+            dc.setPenWidth(px(2));
+            dc.setColor(quarter ? _accent : DIM, Graphics.COLOR_TRANSPARENT);
+            var s = Math.sin(a);
+            var c = Math.cos(a);
+            var outer = r - px(2);
+            var inner = outer - len;
+            dc.drawLine(cx + s * inner, cy - c * inner, cx + s * outer, cy - c * outer);
+        }
+
+        // date and time, dimmed
+        var y = cy + (r * 0.33).toNumber();
+        var info = Gregorian.info(Time.now(), Time.FORMAT_MEDIUM);
+        dc.setColor(DIM, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(cx, y + px(8), _date,
+            info.year.format("%d") + " " + info.month.toString() + " " + info.day.format("%d"),
+            Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+        if (_clockMode != CLOCK_OFF) {
+            drawSpaced(dc, cx, y + px(23), _time != null ? _time : _data, hhmm(t.hour, t.min), px(1));
+        }
+
+        // outlined hands: a white edge around a black core
+        var minA = t.min / 60.0 * 2 * Math.PI;
+        var hourA = ((t.hour % 12) + t.min / 60.0) / 12.0 * 2 * Math.PI;
+        outlineHand(dc, cx, cy, hourA, r * 0.50, px(6));
+        outlineHand(dc, cx, cy, minA, r * 0.80, px(4));
+
+        dc.setColor(_accent, Graphics.COLOR_TRANSPARENT);
+        dc.fillCircle(cx, cy, px(5));
+        dc.setColor(BG, Graphics.COLOR_TRANSPARENT);
+        dc.fillCircle(cx, cy, px(3));
+    }
+
+    private function outlineHand(dc as Dc, cx as Number, cy as Number, a as Float, len as Float, width as Number) as Void {
+        var x2 = cx + Math.sin(a) * len;
+        var y2 = cy - Math.cos(a) * len;
+        var edge = px(1) > 1 ? px(1) : 1;
+        capsule(dc, cx.toFloat(), cy.toFloat(), x2, y2, width + px(3), BG);
+        capsule(dc, cx.toFloat(), cy.toFloat(), x2, y2, width, FG);
+        capsule(dc, cx.toFloat(), cy.toFloat(), x2, y2, width - 2 * edge, BG);
+    }
+
     // ---- dial -------------------------------------------------------------
 
     private function drawTicks(dc as Dc, cx as Number, cy as Number, r as Number) as Void {
@@ -226,11 +305,11 @@ class FaceView extends WatchUi.WatchFace {
             var major = (i % 5 == 0);
             var quarter = (i % 15 == 0);
             var len = quarter ? r * 0.09 : (major ? r * 0.07 : r * 0.035);
-            dc.setPenWidth(quarter ? 3 : 2);
+            dc.setPenWidth(px(quarter ? 3 : 2));
             dc.setColor(quarter ? _accent : (major ? FG : TRACK), Graphics.COLOR_TRANSPARENT);
             var s = Math.sin(a);
             var c = Math.cos(a);
-            var outer = r - 2;
+            var outer = r - px(2);
             var inner = outer - len;
             dc.drawLine(cx + s * inner, cy - c * inner, cx + s * outer, cy - c * outer);
         }
@@ -256,24 +335,25 @@ class FaceView extends WatchUi.WatchFace {
         // On the reflective MIP screen dark grey all but disappears, so the
         // track is light grey and the progress white.
         dc.setColor(DIM, Graphics.COLOR_TRANSPARENT);
-        dc.setPenWidth(1);
+        dc.setPenWidth(px(1));
         dc.drawArc(cx, cy, ri, Graphics.ARC_CLOCKWISE, startG, norm(90 - startClock - span));
 
         // Fine limit marks across both ends; the goal end turns orange once reached.
-        limitTick(dc, cx, cy, startClock, rad - 3, rad + 3, DIM);
-        limitTick(dc, cx, cy, startClock + span, rad - 3, rad + 3, frac >= 1.0 ? _accent : DIM);
+        var m = px(3);
+        limitTick(dc, cx, cy, startClock, rad - m, rad + m, DIM);
+        limitTick(dc, cx, cy, startClock + span, rad - m, rad + m, frac >= 1.0 ? _accent : DIM);
 
         if (frac <= 0.0) {
             return;
         }
         var endClock = startClock + span * frac;
         dc.setColor(FG, Graphics.COLOR_TRANSPARENT);
-        dc.setPenWidth(3);
+        dc.setPenWidth(px(3));
         if (frac > 0.02) {
             dc.drawArc(cx, cy, ri, Graphics.ARC_CLOCKWISE, startG, norm(90 - endClock.toNumber()));
         }
-        dot(dc, cx, cy, startClock, rad, 1.5);
-        dot(dc, cx, cy, endClock, rad, 1.5);
+        dot(dc, cx, cy, startClock, rad, 1.5 * _k);
+        dot(dc, cx, cy, endClock, rad, 1.5 * _k);
     }
 
     private function limitTick(dc as Dc, cx as Number, cy as Number, clockDeg as Numeric,
@@ -282,7 +362,7 @@ class FaceView extends WatchUi.WatchFace {
         var s = Math.sin(a);
         var c = Math.cos(a);
         dc.setColor(color, Graphics.COLOR_TRANSPARENT);
-        dc.setPenWidth(1);
+        dc.setPenWidth(px(1));
         dc.drawLine(cx + s * r0, cy - c * r0, cx + s * r1, cy - c * r1);
     }
 
@@ -317,8 +397,8 @@ class FaceView extends WatchUi.WatchFace {
             // right arc hugs the 3 (70 -> 110), left arc the 9 (250 -> 290)
             drawGauge(dc, w / 2, h / 2, r * 0.61, slot == SLOT_LEFT ? 250 : 70, 40, frac as Float);
         }
-        drawIcon(dc, type, c[0], c[1] - 9);
-        drawStat(dc, c[0], c[1] + 7, data[0] as String);
+        drawIcon(dc, type, c[0], c[1] - px(9));
+        drawStat(dc, c[0], c[1] + px(7), data[0] as String);
     }
 
     // [text, arc fraction or null]
@@ -392,107 +472,107 @@ class FaceView extends WatchUi.WatchFace {
 
     private function drawIcon(dc as Dc, type as Number, x as Number, y as Number) as Void {
         dc.setColor(FG, Graphics.COLOR_TRANSPARENT);
-        dc.setPenWidth(1);
+        dc.setPenWidth(px(1));
         switch (type) {
             case Complications.COMPLICATION_TYPE_STEPS:
-                drawFootprints(dc, x, y - 1);
+                drawFootprints(dc, x, y - px(1));
                 break;
             case Complications.COMPLICATION_TYPE_RECOVERY_TIME:
                 drawRecoveryIcon(dc, x, y);
                 break;
             case Complications.COMPLICATION_TYPE_HEART_RATE:
-                dc.fillCircle(x - 3, y - 2, 3);
-                dc.fillCircle(x + 3, y - 2, 3);
-                dc.fillPolygon([[x - 6, y - 1], [x + 6, y - 1], [x, y + 5]]);
+                dc.fillCircle(x - px(3), y - px(2), px(3));
+                dc.fillCircle(x + px(3), y - px(2), px(3));
+                dc.fillPolygon([[x - px(6), y - px(1)], [x + px(6), y - px(1)], [x, y + px(5)]]);
                 break;
             case Complications.COMPLICATION_TYPE_BODY_BATTERY:
                 // upright battery with a lightning bolt
-                dc.drawRoundedRectangle(x - 4, y - 5, 9, 12, 2);
-                dc.fillRectangle(x - 1, y - 7, 3, 2);
-                dc.fillPolygon([[x + 1, y - 3], [x - 2, y + 1], [x, y + 1], [x - 1, y + 5], [x + 3, y], [x + 1, y]]);
+                dc.drawRoundedRectangle(x - px(4), y - px(5), px(9), px(12), px(2));
+                dc.fillRectangle(x - px(1), y - px(7), px(3), px(2));
+                dc.fillPolygon([[x + px(1), y - px(3)], [x - px(2), y + px(1)], [x, y + px(1)], [x - px(1), y + px(5)], [x + px(3), y], [x + px(1), y]]);
                 break;
             case Complications.COMPLICATION_TYPE_STRESS:
                 // small zig-zag wave
-                dc.drawLine(x - 7, y + 1, x - 4, y + 1);
-                dc.drawLine(x - 4, y + 1, x - 2, y - 4);
-                dc.drawLine(x - 2, y - 4, x + 1, y + 5);
-                dc.drawLine(x + 1, y + 5, x + 3, y + 1);
-                dc.drawLine(x + 3, y + 1, x + 7, y + 1);
+                dc.drawLine(x - px(7), y + px(1), x - px(4), y + px(1));
+                dc.drawLine(x - px(4), y + px(1), x - px(2), y - px(4));
+                dc.drawLine(x - px(2), y - px(4), x + px(1), y + px(5));
+                dc.drawLine(x + px(1), y + px(5), x + px(3), y + px(1));
+                dc.drawLine(x + px(3), y + px(1), x + px(7), y + px(1));
                 break;
             case Complications.COMPLICATION_TYPE_CALORIES:
                 // flame
-                dc.fillPolygon([[x, y - 7], [x + 4, y - 2], [x + 5, y + 2], [x + 3, y + 5], [x - 3, y + 5],
-                                [x - 5, y + 2], [x - 4, y - 1], [x - 2, y + 1]]);
+                dc.fillPolygon([[x, y - px(7)], [x + px(4), y - px(2)], [x + px(5), y + px(2)], [x + px(3), y + px(5)], [x - px(3), y + px(5)],
+                                [x - px(5), y + px(2)], [x - px(4), y - px(1)], [x - px(2), y + px(1)]]);
                 break;
             case Complications.COMPLICATION_TYPE_FLOORS_CLIMBED:
                 // stairs
-                dc.setPenWidth(2);
-                dc.drawLine(x - 6, y + 5, x - 6, y + 1);
-                dc.drawLine(x - 6, y + 1, x - 2, y + 1);
-                dc.drawLine(x - 2, y + 1, x - 2, y - 3);
-                dc.drawLine(x - 2, y - 3, x + 2, y - 3);
-                dc.drawLine(x + 2, y - 3, x + 2, y - 7);
-                dc.drawLine(x + 2, y - 7, x + 6, y - 7);
+                dc.setPenWidth(px(2));
+                dc.drawLine(x - px(6), y + px(5), x - px(6), y + px(1));
+                dc.drawLine(x - px(6), y + px(1), x - px(2), y + px(1));
+                dc.drawLine(x - px(2), y + px(1), x - px(2), y - px(3));
+                dc.drawLine(x - px(2), y - px(3), x + px(2), y - px(3));
+                dc.drawLine(x + px(2), y - px(3), x + px(2), y - px(7));
+                dc.drawLine(x + px(2), y - px(7), x + px(6), y - px(7));
                 break;
             case Complications.COMPLICATION_TYPE_INTENSITY_MINUTES:
                 // lightning bolt
-                dc.fillPolygon([[x + 2, y - 7], [x - 4, y + 1], [x, y + 1], [x - 2, y + 6], [x + 4, y - 2], [x, y - 2]]);
+                dc.fillPolygon([[x + px(2), y - px(7)], [x - px(4), y + px(1)], [x, y + px(1)], [x - px(2), y + px(6)], [x + px(4), y - px(2)], [x, y - px(2)]]);
                 break;
             case Complications.COMPLICATION_TYPE_SUNRISE:
             case Complications.COMPLICATION_TYPE_SUNSET: {
                 // half sun on the horizon with a small chevron above
-                dc.drawLine(x - 7, y + 4, x + 8, y + 4);
-                dc.drawArc(x, y + 4, 4, Graphics.ARC_COUNTER_CLOCKWISE, 0, 180);
+                dc.drawLine(x - px(7), y + px(4), x + px(8), y + px(4));
+                dc.drawArc(x, y + px(4), px(4), Graphics.ARC_COUNTER_CLOCKWISE, 0, 180);
                 var up = type == Complications.COMPLICATION_TYPE_SUNRISE;
-                var ty = up ? y - 6 : y - 3;
-                var dy = up ? 2 : -2;
-                dc.drawLine(x - 2, ty + dy, x, ty);
-                dc.drawLine(x, ty, x + 2, ty + dy);
+                var ty = up ? y - px(6) : y - px(3);
+                var dy = px(up ? 2 : -2);
+                dc.drawLine(x - px(2), ty + dy, x, ty);
+                dc.drawLine(x, ty, x + px(2), ty + dy);
                 break;
             }
             case Complications.COMPLICATION_TYPE_NOTIFICATION_COUNT:
                 // envelope
-                dc.drawRectangle(x - 6, y - 4, 13, 9);
-                dc.drawLine(x - 6, y - 4, x, y + 1);
-                dc.drawLine(x, y + 1, x + 6, y - 4);
+                dc.drawRectangle(x - px(6), y - px(4), px(13), px(9));
+                dc.drawLine(x - px(6), y - px(4), x, y + px(1));
+                dc.drawLine(x, y + px(1), x + px(6), y - px(4));
                 break;
             default:
-                dc.fillCircle(x, y, 2);
+                dc.fillCircle(x, y, px(2));
         }
     }
 
 
     // Circular arrow around a small plus, like Garmin's recovery symbol.
     private function drawRecoveryIcon(dc as Dc, x as Number, y as Number) as Void {
-        var rad = 6;
+        var rad = px(6);
         dc.setColor(FG, Graphics.COLOR_TRANSPARENT);
-        dc.setPenWidth(1);
+        dc.setPenWidth(px(1));
         // open circle from 1 o'clock round to 11 o'clock (clockwise)
         dc.drawArc(x, y, rad, Graphics.ARC_CLOCKWISE, 60, 120);
         // arrowhead at the 11 o'clock end, pointing clockwise
         var a = Math.toRadians(-30);
         var ax = x + Math.sin(a) * rad;
         var ay = y - Math.cos(a) * rad;
-        dc.fillPolygon([[ax + 3, ay], [ax - 1, ay - 3], [ax - 1, ay + 3]]);
+        dc.fillPolygon([[ax + px(3), ay], [ax - px(1), ay - px(3)], [ax - px(1), ay + px(3)]]);
         // plus
-        dc.drawLine(x - 2, y, x + 3, y);
-        dc.drawLine(x, y - 2, x, y + 3);
+        dc.drawLine(x - px(2), y, x + px(3), y);
+        dc.drawLine(x, y - px(2), x, y + px(3));
     }
 
     private function drawFootprints(dc as Dc, x as Number, y as Number) as Void {
         dc.setColor(FG, Graphics.COLOR_TRANSPARENT);
         // two soles with separate heels, the right one a step ahead
-        dc.fillEllipse(x - 4, y + 1, 3, 4);
-        dc.fillEllipse(x - 4, y + 8, 2, 2);
-        dc.fillEllipse(x + 4, y - 3, 3, 4);
-        dc.fillEllipse(x + 4, y + 4, 2, 2);
+        dc.fillEllipse(x - px(4), y + px(1), px(3), px(4));
+        dc.fillEllipse(x - px(4), y + px(8), px(2), px(2));
+        dc.fillEllipse(x + px(4), y - px(3), px(3), px(4));
+        dc.fillEllipse(x + px(4), y + px(4), px(2), px(2));
     }
 
     // Letter-spaced "FĒNIX" in the small Jost, Seiko style. The macron over
     // the E is drawn by hand because the font only covers Latin-1.
     private function drawBrand(dc as Dc, x as Number, y as Number) as Void {
         var letters = ["F", "E", "N", "I", "X"];
-        var track = 3;
+        var track = px(3);
         var widths = new [letters.size()];
         var total = 0;
         for (var i = 0; i < letters.size(); i++) {
@@ -507,8 +587,8 @@ class FaceView extends WatchUi.WatchFace {
         for (var i = 0; i < letters.size(); i++) {
             dc.drawText(left, y, _data, letters[i], Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
             if (i == 1) {
-                dc.setPenWidth(1);
-                dc.drawLine(left, capTop - 3, left + widths[i], capTop - 3);
+                dc.setPenWidth(px(1));
+                dc.drawLine(left, capTop - px(3), left + widths[i], capTop - px(3));
             }
             left += widths[i] + track;
         }
@@ -518,16 +598,16 @@ class FaceView extends WatchUi.WatchFace {
     // the cells turn to the accent colour when the battery runs low.
     private function drawBattery(dc as Dc, x as Number, y as Number) as Void {
         var pct = System.getSystemStats().battery;
-        var bw = 23;
-        var bh = 9;
+        var bw = px(23);
+        var bh = px(9);
         var top = y - bh / 2;
 
-        var left = x - (bw + 3) / 2;
+        var left = x - (bw + px(3)) / 2;
 
         dc.setColor(TRACK, Graphics.COLOR_TRANSPARENT);
-        dc.setPenWidth(1);
-        dc.drawRoundedRectangle(left, top, bw, bh, 3);
-        dc.fillRoundedRectangle(left + bw + 1, y - 2, 2, 4, 1);
+        dc.setPenWidth(px(1));
+        dc.drawRoundedRectangle(left, top, bw, bh, px(3));
+        dc.fillRoundedRectangle(left + bw + px(1), y - px(2), px(2), px(4), px(1));
 
         // four 4 px cells with 1 px gaps: roughly 25 / 50 / 75 / 100 %
         var cells = Math.ceil(pct / 25.0).toNumber();
@@ -536,7 +616,7 @@ class FaceView extends WatchUi.WatchFace {
         }
         dc.setColor(pct <= 20 ? _accent : DIM, Graphics.COLOR_TRANSPARENT);
         for (var i = 0; i < cells; i++) {
-            dc.fillRectangle(left + 2 + i * 5, top + 2, 4, bh - 4);
+            dc.fillRectangle(left + px(2) + i * px(5), top + px(2), px(4), bh - px(4));
         }
     }
 
@@ -559,14 +639,14 @@ class FaceView extends WatchUi.WatchFace {
         var info = Gregorian.info(now, Time.FORMAT_MEDIUM);
         var day = weekdayName(Gregorian.info(now, Time.FORMAT_SHORT).day_of_week as Number);
         dc.setColor(DIM, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(x, y - 9, _date, day,
+        dc.drawText(x, y - px(9), _date, day,
             Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
-        dc.drawText(x, y + 8, _date,
+        dc.drawText(x, y + px(8), _date,
             info.year.format("%d") + " " + info.month.toString() + " " + info.day.format("%d"),
             Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
 
         _timeX = x;
-        _timeY = y + 23;
+        _timeY = y + px(23);
         if (_clockMode != CLOCK_OFF) {
             drawClock(dc, _timeX, _timeY);
         }
@@ -579,7 +659,7 @@ class FaceView extends WatchUi.WatchFace {
         if (_clockMode == CLOCK_SECONDS) {
             time += ":" + t.sec.format("%02d");
         }
-        drawSpaced(dc, x, y, _time != null ? _time : _data, time, 1);
+        drawSpaced(dc, x, y, _time != null ? _time : _data, time, px(1));
     }
 
     // Full weekday name. Garmin's long format still abbreviates on some
@@ -602,18 +682,18 @@ class FaceView extends WatchUi.WatchFace {
         var minA = (t.min + sec / 60.0) / 60.0 * 2 * Math.PI;
         var hourA = ((t.hour % 12) + t.min / 60.0) / 12.0 * 2 * Math.PI;
 
-        stick(dc, cx, cy, hourA, r * 0.50, 0.0, 6, FG);
-        stick(dc, cx, cy, minA, r * 0.80, 0.0, 4, FG);
+        stick(dc, cx, cy, hourA, r * 0.50, 0.0, px(6), FG);
+        stick(dc, cx, cy, minA, r * 0.80, 0.0, px(4), FG);
 
         if (!_sleeping) {
             var secA = t.sec / 60.0 * 2 * Math.PI;
-            stick(dc, cx, cy, secA, r * 0.86, r * 0.16, 2, _accent);
+            stick(dc, cx, cy, secA, r * 0.86, r * 0.16, px(2), _accent);
         }
 
         dc.setColor(_accent, Graphics.COLOR_TRANSPARENT);
-        dc.fillCircle(cx, cy, 5);
+        dc.fillCircle(cx, cy, px(5));
         dc.setColor(BG, Graphics.COLOR_TRANSPARENT);
-        dc.fillCircle(cx, cy, 2);
+        dc.fillCircle(cx, cy, px(2));
     }
 
     // A straight hand with round caps and a thin black halo, so it stays
@@ -627,7 +707,7 @@ class FaceView extends WatchUi.WatchFace {
         var x2 = cx + s * len;
         var y2 = cy - c * len;
 
-        capsule(dc, x1, y1, x2, y2, width + 3, BG);
+        capsule(dc, x1, y1, x2, y2, width + px(3), BG);
         capsule(dc, x1, y1, x2, y2, width, color);
     }
 
@@ -664,7 +744,7 @@ class FaceView extends WatchUi.WatchFace {
     // Stat number, centred, drawn one character at a time with extra
     // tracking so it reads like the spaced FĒNIX wordmark.
     private function drawStat(dc as Dc, x as Number, y as Number, text as String) as Void {
-        drawSpaced(dc, x, y, STAT_FONT == 0 ? _stat : _data, text, STAT_TRACK);
+        drawSpaced(dc, x, y, STAT_FONT == 0 ? _stat : _data, text, px(STAT_TRACK));
     }
 
     private function drawSpaced(dc as Dc, x as Number, y as Number, font as FontType?,

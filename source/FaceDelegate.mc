@@ -78,7 +78,7 @@ class FaceDelegate extends WatchUi.WatchFaceDelegate {
     private function slotAt(x as Number, y as Number) as Number? {
         for (var slot = 1; slot <= 2; slot++) {
             var c = _view.fieldCenter(slot);
-            if ((x - c[0]).abs() <= 26 && (y - c[1]).abs() <= 24) {
+            if ((x - c[0]).abs() <= _view.px(26) && (y - c[1]).abs() <= _view.px(24)) {
                 return slot;
             }
         }
@@ -97,11 +97,12 @@ class FaceDelegate extends WatchUi.WatchFaceDelegate {
         var r = (s.screenWidth < s.screenHeight ? s.screenWidth : s.screenHeight) / 2;
         var dateY = cy + (r * 0.33).toNumber();
 
-        // [x, y, half width, half height, complication]
+        // [x, y, half width, half height, complication] in design pixels
+        var v = _view;
         var areas = [
-            [cx, cy - (r * 0.40).toNumber() + 10, 30, 20, Complications.COMPLICATION_TYPE_BATTERY],
-            [cx, dateY, 45, 17, Complications.COMPLICATION_TYPE_CALENDAR_EVENTS],
-            [cx, dateY + 25, 35, 9, Complications.COMPLICATION_TYPE_SUNRISE]
+            [cx, cy - (r * 0.40).toNumber() + v.px(10), v.px(30), v.px(20), Complications.COMPLICATION_TYPE_BATTERY],
+            [cx, dateY, v.px(45), v.px(17), Complications.COMPLICATION_TYPE_CALENDAR_EVENTS],
+            [cx, dateY + v.px(25), v.px(35), v.px(9), Complications.COMPLICATION_TYPE_SUNRISE]
         ];
         for (var i = 0; i < areas.size(); i++) {
             var a = areas[i];
@@ -121,7 +122,8 @@ class FieldDrawable extends WatchUi.Drawable {
 
     function initialize(view as FaceView, slot as Number) {
         var c = view.fieldCenter(slot);
-        Drawable.initialize({ :locX => c[0] - 30, :locY => c[1] - 34, :width => 60, :height => 68 });
+        Drawable.initialize({ :locX => c[0] - view.px(30), :locY => c[1] - view.px(34),
+                              :width => view.px(60), :height => view.px(68) });
         _view = view;
         _slot = slot;
     }
