@@ -1,4 +1,5 @@
 project.manifest = manifest.xml
-# FĒNIX wordmark on every fenix, not on the Enduro.
+# FĒNIX wordmark on every fenix, not on the Enduro 3 / 4.
 base.excludeAnnotations = nobrand
 enduro3.excludeAnnotations = brand
+enduro4.excludeAnnotations = brand

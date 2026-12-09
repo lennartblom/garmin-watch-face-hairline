@@ -36,7 +36,7 @@ Customise everything on the watch with the built-in watch face editor: long-pres
 
 **What's new (1.1.0)**
 
-• Now available on fēnix 8 Solar 51mm, fēnix 9 Pro Solar 47mm / 51mm and Enduro 3
+• Now available on fēnix 8 Solar 51mm, fēnix 9 Pro Solar 47mm / 51mm and Enduro 3 / 4
 • Text scales with the larger 51mm screen
 
 ## Deutsch
@@ -62,7 +62,7 @@ Alles lässt sich direkt auf der Uhr anpassen: Zifferblatt gedrückt halten, Wat
 
 **Neu in 1.1.0**
 
-• Jetzt auch für fēnix 8 Solar 51mm, fēnix 9 Pro Solar 47mm / 51mm und Enduro 3
+• Jetzt auch für fēnix 8 Solar 51mm, fēnix 9 Pro Solar 47mm / 51mm und Enduro 3 / 4
 • Schrift skaliert auf dem größeren 51-mm-Display mit
 
 ## Notes for the review

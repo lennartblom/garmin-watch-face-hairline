@@ -119,7 +119,7 @@ On the fenix 8 the face uses Garmin's built-in vector fonts (Bionic for the nume
 
 ## Notes
 
-- Targets MIP screens: fenix 8 Solar and fenix 9 Pro Solar, 47 mm (260 px) and 51 mm (280 px), plus the Enduro 3 (280 px, without the fēnix wordmark via `monkey.jungle`). All colours stay inside the 64-colour MIP palette.
+- Targets MIP screens: fenix 8 Solar and fenix 9 Pro Solar, 47 mm (260 px) and 51 mm (280 px), plus the Enduro 3 and 4 (280 px, without the fēnix wordmark via `monkey.jungle`). All colours stay inside the 64-colour MIP palette.
 - *fēnix* is a trademark of Garmin.
 
 ## License
