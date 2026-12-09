@@ -65,6 +65,5 @@ Erste Version.
 
 ## Notes for the review
 
-- The fēnix wordmark from the repository's personal build is **not** included in the store package (`store.jungle` excludes it).
 - Fonts: Garmin system vector fonts on device; bundled fallbacks Barlow Condensed, Jost and Rajdhani are under the SIL Open Font License (licence files in `resources/fonts/`).
 - Permission `ComplicationSubscriber` is used to read the selected data fields and to open the matching native view on tap.

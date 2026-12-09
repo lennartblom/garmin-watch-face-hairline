@@ -90,11 +90,11 @@ monkeydo bin/face.prg fenix8solar47mm
 ```
 
 ```bash
-# release: bin/Hairline.prg (personal, with wordmark) + bin/Hairline.iq (store, without)
+# release: bin/Hairline.prg (sideload, fenix 8 Solar 47mm) + bin/Hairline.iq (store, all devices)
 tools/build.sh
 ```
 
-Two jungle files pick the variant: `monkey.jungle` keeps the fēnix wordmark for your own watch, and `store.jungle` leaves it out for the Connect IQ Store (`(:brand)` / `(:store)` annotations in `FaceView.mc`). Both use `-O 1`, because the default optimiser crashes the compiler on this project.
+Both use `-O 1`, because the default optimiser crashes the compiler on this project.
 
 ### Install on the watch
 
@@ -119,8 +119,8 @@ On the fenix 8 the face uses Garmin's built-in vector fonts (Bionic for the nume
 
 ## Notes
 
-- Targets 260 × 260 MIP screens (fenix 7 / fenix 8 Solar 47 mm). All colours stay inside the 64-colour MIP palette.
-- *fēnix* is a trademark of Garmin. The wordmark on the dial is only in the personal build; the store package is built without it.
+- Targets MIP screens: fenix 8 Solar and fenix 9 Pro Solar, 47 mm (260 px) and 51 mm (280 px). All colours stay inside the 64-colour MIP palette.
+- *fēnix* is a trademark of Garmin.
 
 ## License
 

@@ -1,3 +1,0 @@
-# Connect IQ Store build: no Garmin wordmark on the dial.
-project.manifest = manifest.xml
-base.excludeAnnotations = brand

@@ -10,7 +10,7 @@ import Toybox.Time;
 import Toybox.Time.Gregorian;
 import Toybox.WatchUi;
 
-// Minimal dark analog face for 260x260 MIP screens (fenix 7 / fenix 8 Solar 47mm).
+// Minimal dark analog face for 260/280 px MIP screens (fenix 8 Solar, fenix 9 Pro Solar).
 // Colours stay inside the MIP 64-colour palette so nothing gets dithered.
 class FaceView extends WatchUi.WatchFace {
 
@@ -29,10 +29,8 @@ class FaceView extends WatchUi.WatchFace {
     const SLOT_LEFT = 1;
     const SLOT_RIGHT = 2;
 
-    // Wordmark under the battery. "fenix" is a Garmin trademark: shown in the
-    // personal build (monkey.jungle), left out of the store build (store.jungle).
-    (:brand) const SHOW_BRAND = true;
-    (:store) const SHOW_BRAND = false;
+    // Letter-spaced FĒNIX wordmark under the battery.
+    const SHOW_BRAND = true;
 
     // Typography: 0 = bundled bitmap fonts (Barlow / Jost),
     // 1 = Garmin system font Roboto Condensed, 2 = Bionic numerals + Roboto Condensed.
@@ -127,15 +125,18 @@ class FaceView extends WatchUi.WatchFace {
         // Garmin's own scalable system fonts, rasterised by the watch itself,
         // like its built-in faces. Falls back to the bitmap fonts above.
         if (TYPO > 0 && (Graphics has :getVectorFont)) {
+            // Sizes are tuned for 260 px and grow with the screen (280 px: +8 %).
+            var r = (dc.getWidth() < dc.getHeight() ? dc.getWidth() : dc.getHeight()) / 2.0;
+            var k = r / 130.0;
             var num = Graphics.getVectorFont({
                 :face => TYPO == 2 ? ["BionicSemiBold", "RobotoCondensedRegular"] : ["RobotoCondensedRegular"],
-                :size => 24 });
-            var txt = Graphics.getVectorFont({ :face => ["RobotoCondensedRegular"], :size => 17 });
-            var sm = Graphics.getVectorFont({ :face => ["RobotoCondensedRegular"], :size => 15 });
+                :size => (24 * k).toNumber() });
+            var txt = Graphics.getVectorFont({ :face => ["RobotoCondensedRegular"], :size => (17 * k).toNumber() });
+            var sm = Graphics.getVectorFont({ :face => ["RobotoCondensedRegular"], :size => (15 * k).toNumber() });
             if (num != null) { _numerals = num; }
             if (txt != null) { _date = txt; }
             if (sm != null) { _data = sm; }
-            _time = Graphics.getVectorFont({ :face => ["RobotoCondensedRegular"], :size => 12 });
+            _time = Graphics.getVectorFont({ :face => ["RobotoCondensedRegular"], :size => (12 * k).toNumber() });
         }
     }
 
