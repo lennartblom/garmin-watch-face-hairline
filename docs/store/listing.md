@@ -34,9 +34,11 @@ Hairline is a calm, dark analog watch face designed for the reflective MIP displ
 
 Customise everything on the watch with the built-in watch face editor: long-press the watch face, choose Watch Face, select Hairline and choose Customise. No phone app needed.
 
-**What's new (1.0.0)**
+**What's new (1.1.0)**
 
-First release.
+• Now available on fēnix 8 Solar 51mm, fēnix 9 Pro Solar 47mm / 51mm and Enduro 3
+• Text scales with the larger 51mm screen
+• fēnix wordmark under the battery on fēnix models
 
 ## Deutsch
 
@@ -59,9 +61,11 @@ Hairline ist ein ruhiges, dunkles Analog-Zifferblatt, gemacht für das reflektie
 
 Alles lässt sich direkt auf der Uhr anpassen: Zifferblatt gedrückt halten, Watchface wählen, Hairline auswählen und Anpassen. Keine Handy-App nötig.
 
-**Neu in 1.0.0**
+**Neu in 1.1.0**
 
-Erste Version.
+• Jetzt auch für fēnix 8 Solar 51mm, fēnix 9 Pro Solar 47mm / 51mm und Enduro 3
+• Schrift skaliert auf dem größeren 51-mm-Display mit
+• fēnix-Schriftzug unter dem Akku auf fēnix-Modellen
 
 ## Notes for the review
 

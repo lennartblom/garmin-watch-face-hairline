@@ -29,8 +29,10 @@ class FaceView extends WatchUi.WatchFace {
     const SLOT_LEFT = 1;
     const SLOT_RIGHT = 2;
 
-    // Letter-spaced FĒNIX wordmark under the battery.
-    const SHOW_BRAND = true;
+    // Letter-spaced FĒNIX wordmark under the battery; monkey.jungle switches
+    // it off on watches that aren't a fenix (Enduro).
+    (:brand) const SHOW_BRAND = true;
+    (:nobrand) const SHOW_BRAND = false;
 
     // Typography: 0 = bundled bitmap fonts (Barlow / Jost),
     // 1 = Garmin system font Roboto Condensed, 2 = Bionic numerals + Roboto Condensed.
