@@ -1,0 +1,5 @@
+<fonts>
+    <!-- Jost Light dial numerals, sized for this screen (base: 260 px). -->
+    <font id="DialLight" filename="dial_light.fnt" antialias="true" />
+    <font id="DialSmall" filename="dial_small.fnt" antialias="true" />
+</fonts>

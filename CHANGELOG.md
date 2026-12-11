@@ -2,6 +2,17 @@
 
 Store versions and their git tags.
 
+## 1.4.0 (`2026.12.5`)
+
+**Nine new looks.**
+
+- Three dials (railway, quartet, batons) combined with three hand styles (dauphine, hairline, floating), picked as the style in the watch face editor. Default: Railway · Hairline.
+- Finer numerals in Jost Light, sized per screen (260 to 466 px), and thinner markers.
+- New data field 3 under the battery: battery days, solar input, temperature, sunrise, sunset or notifications (empty by default). It replaces the battery-days styles.
+- The editor's data colour list switches the fēnix wordmark and the digital time on or off.
+- The digital time shows `HH:MM` only. The per-second low-power update and the seconds styles are gone, which saves battery.
+- Existing setups switch to the new looks: the old style numbers now map to the new styles.
+
 ## 1.3.0 (`2026.12.4`)
 
 **AMOLED support for the fēnix 8 and fēnix 9.**

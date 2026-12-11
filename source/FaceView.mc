@@ -22,23 +22,35 @@ class FaceView extends WatchUi.WatchFace {
     const TRACK = 0x555555;
     const DEFAULT_ACCENT = 0xFF5500;
 
-    // Digital time modes (picked via the style in the watch face editor)
-    const CLOCK_SECONDS = 0;
-    const CLOCK_MINUTES = 1;
-    const CLOCK_OFF = 2;
-
     // Field slots, also the complication ids in resources/configs/watchface.xml
     const SLOT_LEFT = 1;
     const SLOT_RIGHT = 2;
+    const SLOT_TOP = 3;
 
     // Letter-spaced FĒNIX wordmark under the battery; monkey.jungle switches
     // it off on watches that aren't a fenix (Enduro).
     (:brand) const SHOW_BRAND = true;
     (:nobrand) const SHOW_BRAND = false;
 
-    // Typography: 0 = bundled bitmap fonts (Barlow / Jost),
-    // 1 = Garmin system font Roboto Condensed, 2 = Bionic numerals + Roboto Condensed.
-    const TYPO = 2;
+    // Text: 0 = bundled bitmap fonts only, 1 = Garmin's Roboto Condensed
+    // vector font where available. Dial numerals are always Jost Light.
+    const TYPO = 1;
+
+    // Looks (editor styles 1-9): dial 1 = batons, 2 = quartet, 3 = railway;
+    // hands 1 = hairline, 4 = floating batons, 5 = dauphine.
+    const DIAL_BATONS = 1;
+    const DIAL_QUARTET = 2;
+    const DIAL_RAILWAY = 3;
+    const HANDS_HAIRLINE = 1;
+    const HANDS_FLOATING = 4;
+    const HANDS_DAUPHINE = 5;
+    const DEFAULT_STYLE = 2;
+    // The editor's "data colour" list doubles as a switch for the wordmark
+    // and the small digital time; each entry is a distinct grey.
+    const SHOW_BOTH = 0xAAAAAA;
+    const SHOW_LOGO = 0x999999;
+    const SHOW_TIME = 0x888888;
+    const SHOW_NONE = 0x555555;
 
     // Stat numbers: 0 = Rajdhani (technical), 1 = Jost (like the wordmark).
     const STAT_FONT = 1;
@@ -53,21 +65,23 @@ class FaceView extends WatchUi.WatchFace {
 
     // Configuration from the native watch face editor (defaults elsewhere).
     private var _accent as Number = DEFAULT_ACCENT;
-    private var _clockMode as Number = CLOCK_SECONDS;
-    private var _batteryDays as Boolean = false;
+    private var _dial as Number = DIAL_RAILWAY;
+    private var _hands as Number = HANDS_HAIRLINE;
+    private var _showLogo as Boolean = true;
+    private var _showTime as Boolean = true;
     // Complication type per slot, or null for an empty slot.
     private var _left as Number? = Complications.COMPLICATION_TYPE_RECOVERY_TIME as Number;
     private var _right as Number? = Complications.COMPLICATION_TYPE_STEPS as Number;
+    // Small readout under the battery (battery days, solar, temperature, ...).
+    private var _top as Number? = null;
     // Slot the editor is currently animating; the face leaves it out.
     private var _editingSlot as Number? = null;
-    private var _numerals as FontType?;
     private var _data as FontType?;
     private var _date as FontType?;
     private var _stat as FontType?;
+    private var _dialLight as FontType?;
+    private var _dialSmall as FontType?;
     private var _time as FontType?;
-    // Where the small digital time sits, so onPartialUpdate can redraw it.
-    private var _timeX as Number = 0;
-    private var _timeY as Number = 0;
 
     function initialize() {
         WatchFace.initialize();
@@ -86,11 +100,16 @@ class FaceView extends WatchUi.WatchFace {
             return;
         }
         var style = cfg.styleId;
-        if (style == null || style < 1 || style > 6) {
-            style = 1;
+        if (style == null || style < 1 || style > 9) {
+            style = DEFAULT_STYLE;
         }
-        _clockMode = (style - 1) / 2;
-        _batteryDays = (style - 1) % 2 == 1;
+        _dial = [DIAL_RAILWAY, DIAL_QUARTET, DIAL_BATONS][(style - 1) / 3];
+        _hands = [HANDS_DAUPHINE, HANDS_HAIRLINE, HANDS_FLOATING][(style - 1) % 3];
+
+        var show = cfg.complicationColor;
+        var code = (show != null && show.color != null) ? show.color as Number : SHOW_BOTH;
+        _showLogo = code == SHOW_BOTH || code == SHOW_LOGO;
+        _showTime = code == SHOW_BOTH || code == SHOW_TIME;
 
         var accent = cfg.accentColor;
         _accent = (accent != null && accent.color != null) ? accent.color as Number : DEFAULT_ACCENT;
@@ -108,6 +127,8 @@ class FaceView extends WatchUi.WatchFace {
                     _left = type;
                 } else if (ref.uniqueIdentifier == SLOT_RIGHT) {
                     _right = type;
+                } else if (ref.uniqueIdentifier == SLOT_TOP) {
+                    _top = type;
                 }
             }
         }
@@ -120,7 +141,7 @@ class FaceView extends WatchUi.WatchFace {
     }
 
     function slotType(slot as Number) as Number? {
-        return slot == SLOT_LEFT ? _left : _right;
+        return slot == SLOT_LEFT ? _left : (slot == SLOT_RIGHT ? _right : _top);
     }
 
     // Design pixels (tuned on 260 px MIP) to screen pixels.
@@ -136,10 +157,11 @@ class FaceView extends WatchUi.WatchFace {
             var sr = (dc.getWidth() < dc.getHeight() ? dc.getWidth() : dc.getHeight()) / 2.0;
             _k = sr / 130.0;
         }
-        _numerals = WatchUi.loadResource(Rez.Fonts.Numerals) as FontResource;
         _data = WatchUi.loadResource(Rez.Fonts.Data) as FontResource;
         _date = WatchUi.loadResource(Rez.Fonts.Date) as FontResource;
         _stat = WatchUi.loadResource(Rez.Fonts.Stat) as FontResource;
+        _dialLight = WatchUi.loadResource(Rez.Fonts.DialLight) as FontResource;
+        _dialSmall = WatchUi.loadResource(Rez.Fonts.DialSmall) as FontResource;
 
         // Garmin's own scalable system fonts, rasterised by the watch itself,
         // like its built-in faces. Falls back to the bitmap fonts above.
@@ -147,12 +169,8 @@ class FaceView extends WatchUi.WatchFace {
             // Sizes are tuned for 260 px and grow with the screen (280 px: +8 %).
             var r = (dc.getWidth() < dc.getHeight() ? dc.getWidth() : dc.getHeight()) / 2.0;
             var k = r / 130.0;
-            var num = Graphics.getVectorFont({
-                :face => TYPO == 2 ? ["BionicSemiBold", "RobotoCondensedRegular"] : ["RobotoCondensedRegular"],
-                :size => (24 * k).toNumber() });
             var txt = Graphics.getVectorFont({ :face => ["RobotoCondensedRegular"], :size => (17 * k).toNumber() });
             var sm = Graphics.getVectorFont({ :face => ["RobotoCondensedRegular"], :size => (15 * k).toNumber() });
-            if (num != null) { _numerals = num; }
             if (txt != null) { _date = txt; }
             if (sm != null) { _data = sm; }
             _time = Graphics.getVectorFont({ :face => ["RobotoCondensedRegular"], :size => (12 * k).toNumber() });
@@ -177,8 +195,7 @@ class FaceView extends WatchUi.WatchFace {
             return;
         }
 
-        drawTicks(dc, cx, cy, r);
-        drawNumerals(dc, cx, cy, r);
+        drawDial(dc, cx, cy, r);
 
         // Two data fields hugging the 9 and the 3: icon, value and a short
         // hairline arc where the value has a natural range.
@@ -189,45 +206,23 @@ class FaceView extends WatchUi.WatchFace {
             drawField(dc, SLOT_RIGHT, _right);
         }
 
-        // Battery under the 12; with battery days the stack battery / days /
-        // wordmark spreads out a little so everything stays on the centre line.
+        // Battery under the 12; with a readout under it the stack battery /
+        // readout / wordmark spreads out a little to stay on the centre line.
         var by = cy - (r * 0.40).toNumber();
-        var days = batteryDaysText();
-        if (days != null) {
+        var top = _top != null;
+        if (top) {
             drawBattery(dc, cx, by - px(7));
-            drawSpaced(dc, cx, by + px(5), _time != null ? _time : _data, days, px(1));
+            if (_editingSlot != SLOT_TOP) {
+                drawTop(dc);
+            }
         } else {
             drawBattery(dc, cx, by);
         }
-        if (SHOW_BRAND) {
-            drawBrand(dc, cx, by + px(days != null ? 24 : 21));
+        if (SHOW_BRAND && _showLogo) {
+            drawBrand(dc, cx, by + px(top ? 24 : 21));
         }
         drawDate(dc, cx, cy + (r * 0.33).toNumber());
         drawHands(dc, cx, cy, r);
-    }
-
-    // Low power: the face only gets a full redraw once a minute, but the
-    // system allows a tiny clipped redraw every second. Use it to keep the
-    // seconds of the digital time ticking (handy as a shot timer). Hands that
-    // pass through the box are redrawn inside the clip so they stay intact.
-    function onPartialUpdate(dc as Dc) as Void {
-        if (_clockMode != CLOCK_SECONDS || _burnIn) {
-            return;
-        }
-        var font = _time != null ? _time : _data;
-        var bw = dc.getTextWidthInPixels("00:00:00", font) + px(14);
-        var bh = dc.getFontHeight(font) + px(2);
-        dc.setClip(_timeX - bw / 2, _timeY - bh / 2, bw, bh);
-        if (dc has :setAntiAlias) {
-            dc.setAntiAlias(true);
-        }
-        dc.setColor(BG, BG);
-        dc.clear();
-        drawClock(dc, _timeX, _timeY);
-        var w = dc.getWidth();
-        var h = dc.getHeight();
-        drawHands(dc, w / 2, h / 2, (w < h ? w : h) / 2);
-        dc.clearClip();
     }
 
     function onEnterSleep() as Void {
@@ -272,7 +267,7 @@ class FaceView extends WatchUi.WatchFace {
         dc.drawText(cx, y + px(8), _date,
             info.year.format("%d") + " " + info.month.toString() + " " + info.day.format("%d"),
             Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
-        if (_clockMode != CLOCK_OFF) {
+        if (_showTime) {
             drawSpaced(dc, cx, y + px(23), _time != null ? _time : _data, hhmm(t.hour, t.min), px(1));
         }
 
@@ -299,29 +294,100 @@ class FaceView extends WatchUi.WatchFace {
 
     // ---- dial -------------------------------------------------------------
 
-    private function drawTicks(dc as Dc, cx as Number, cy as Number, r as Number) as Void {
-        for (var i = 0; i < 60; i++) {
-            var a = i * Math.PI / 30.0;
-            var major = (i % 5 == 0);
-            var quarter = (i % 15 == 0);
-            var len = quarter ? r * 0.09 : (major ? r * 0.07 : r * 0.035);
-            dc.setPenWidth(px(quarter ? 3 : 2));
-            dc.setColor(quarter ? _accent : (major ? FG : TRACK), Graphics.COLOR_TRANSPARENT);
-            var s = Math.sin(a);
-            var c = Math.cos(a);
-            var outer = r - px(2);
-            var inner = outer - len;
-            dc.drawLine(cx + s * inner, cy - c * inner, cx + s * outer, cy - c * outer);
+    private function drawDial(dc as Dc, cx as Number, cy as Number, r as Number) as Void {
+        if (_dial == DIAL_BATONS) {
+            dialBatons(dc, cx, cy, r);
+        } else if (_dial == DIAL_QUARTET) {
+            dialQuartet(dc, cx, cy, r);
+        } else {
+            dialRailway(dc, cx, cy, r);
         }
     }
 
-    private function drawNumerals(dc as Dc, cx as Number, cy as Number, r as Number) as Void {
-        dc.setColor(FG, Graphics.COLOR_TRANSPARENT);
-        var d = r * 0.73;
-        for (var n = 1; n <= 12; n++) {
-            var a = n * Math.PI / 6.0;
-            dc.drawText(cx + Math.sin(a) * d, cy - Math.cos(a) * d, _numerals,
-                n.toString(), Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+    // Radial line at a clock position (i of n), from radius r0 out to r1.
+    private function radial(dc as Dc, cx as Number, cy as Number, i as Numeric, n as Number,
+                            r0 as Numeric, r1 as Numeric, pen as Number, color as Number) as Void {
+        var a = i * 2 * Math.PI / n;
+        var s = Math.sin(a);
+        var c = Math.cos(a);
+        dc.setPenWidth(pen);
+        dc.setColor(color, Graphics.COLOR_TRANSPARENT);
+        dc.drawLine(cx + s * r0, cy - c * r0, cx + s * r1, cy - c * r1);
+    }
+
+    // Same, shifted sideways by `off` pixels (for double batons).
+    private function radialOff(dc as Dc, cx as Number, cy as Number, i as Numeric, n as Number,
+                               r0 as Numeric, r1 as Numeric, off as Numeric, pen as Number, color as Number) as Void {
+        var a = i * 2 * Math.PI / n;
+        var s = Math.sin(a);
+        var c = Math.cos(a);
+        var ox = c * off;
+        var oy = s * off;
+        dc.setPenWidth(pen);
+        dc.setColor(color, Graphics.COLOR_TRANSPARENT);
+        dc.drawLine(cx + s * r0 + ox, cy - c * r0 + oy, cx + s * r1 + ox, cy - c * r1 + oy);
+    }
+
+    private function numeral(dc as Dc, cx as Number, cy as Number, n as Number, d as Float,
+                             font as FontType?, color as Number) as Void {
+        var a = n * Math.PI / 6.0;
+        dc.setColor(color, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(cx + Math.sin(a) * d, cy - Math.cos(a) * d, font, n.toString(),
+            Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+    }
+
+    private function minuteTicks(dc as Dc, cx as Number, cy as Number, outer as Numeric, len as Numeric) as Void {
+        for (var i = 0; i < 60; i++) {
+            if (i % 5 != 0) {
+                radial(dc, cx, cy, i, 60, outer - len, outer, px(1), TRACK);
+            }
+        }
+    }
+
+    // 1: no numerals, slim hour batons, a double baton at 12 in the accent.
+    private function dialBatons(dc as Dc, cx as Number, cy as Number, r as Number) as Void {
+        var outer = r - px(3);
+        minuteTicks(dc, cx, cy, outer, r * 0.03);
+        for (var h = 0; h < 12; h++) {
+            if (h == 0) {
+                radialOff(dc, cx, cy, 0, 12, outer - r * 0.13, outer, px(3), px(2), _accent);
+                radialOff(dc, cx, cy, 0, 12, outer - r * 0.13, outer, -px(3), px(2), _accent);
+            } else {
+                radial(dc, cx, cy, h, 12, outer - (h % 3 == 0 ? r * 0.13 : r * 0.10), outer, px(2), FG);
+            }
+        }
+    }
+
+    // 2: light numerals at 12 / 3 / 6 / 9 only, slim batons in between.
+    private function dialQuartet(dc as Dc, cx as Number, cy as Number, r as Number) as Void {
+        var outer = r - px(3);
+        minuteTicks(dc, cx, cy, outer, r * 0.03);
+        for (var h = 0; h < 12; h++) {
+            if (h % 3 == 0) {
+                radial(dc, cx, cy, h, 12, outer - r * 0.05, outer, px(2), _accent);
+                numeral(dc, cx, cy, h == 0 ? 12 : h, r * 0.76, _dialLight, FG);
+            } else {
+                radial(dc, cx, cy, h, 12, outer - r * 0.09, outer, px(2), FG);
+            }
+        }
+    }
+
+    // 3: fine railway track with small light numerals inside.
+    private function dialRailway(dc as Dc, cx as Number, cy as Number, r as Number) as Void {
+        var outer = r - px(4);
+        var inner = outer - r * 0.05;
+        dc.setPenWidth(px(1));
+        dc.setColor(TRACK, Graphics.COLOR_TRANSPARENT);
+        dc.drawCircle(cx, cy, outer);
+        dc.drawCircle(cx, cy, inner);
+        for (var i = 0; i < 60; i++) {
+            if (i % 5 != 0) {
+                radial(dc, cx, cy, i, 60, inner, outer, px(1), TRACK);
+            }
+        }
+        for (var h = 0; h < 12; h++) {
+            radial(dc, cx, cy, h, 12, inner - r * 0.03, outer, px(2), h % 3 == 0 ? _accent : FG);
+            numeral(dc, cx, cy, h == 0 ? 12 : h, r * 0.74, _dialSmall, DIM);
         }
     }
 
@@ -375,12 +441,63 @@ class FaceView extends WatchUi.WatchFace {
 
     // ---- configurable fields ---------------------------------------------
 
-    // Centre of a field and the clock angle where its arc starts.
+    // Centre of a field (the top slot: the readout under the battery).
     function fieldCenter(slot as Number) as [Number, Number] {
         var s = System.getDeviceSettings();
         var r = (s.screenWidth < s.screenHeight ? s.screenWidth : s.screenHeight) / 2;
         var off = (r * 0.40).toNumber();
+        if (slot == SLOT_TOP) {
+            return [s.screenWidth / 2, s.screenHeight / 2 - off + px(5)];
+        }
         return [s.screenWidth / 2 + (slot == SLOT_LEFT ? -off : off), s.screenHeight / 2];
+    }
+
+    // Half width / half height of a slot's tap and editor area.
+    function slotHalf(slot as Number) as [Number, Number] {
+        return slot == SLOT_TOP ? [px(30), px(10)] : [px(30), px(34)];
+    }
+
+    // Draws one slot on its own (used by the editor animation).
+    function drawSlot(dc as Dc, slot as Number) as Void {
+        if (slot == SLOT_TOP) {
+            drawTop(dc);
+        } else {
+            drawField(dc, slot, slotType(slot));
+        }
+    }
+
+    // Small readout under the battery.
+    function drawTop(dc as Dc) as Void {
+        var text = topText();
+        if (text == null) {
+            return;
+        }
+        var c = fieldCenter(SLOT_TOP);
+        drawSpaced(dc, c[0], c[1], _time != null ? _time : _data, text, px(1));
+    }
+
+    private function topText() as String? {
+        if (_top == null) {
+            return null;
+        }
+        switch (_top) {
+            case Complications.COMPLICATION_TYPE_BATTERY: {
+                var stats = System.getSystemStats();
+                if ((stats has :batteryInDays) && stats.batteryInDays != null) {
+                    return stats.batteryInDays.toNumber().toString() + "d";
+                }
+                return stats.battery.toNumber().toString() + "%";
+            }
+            case Complications.COMPLICATION_TYPE_SOLAR_INPUT: {
+                var v = complicationValue(_top as Number);
+                return v == null ? "--" : v.toString() + "%";
+            }
+            case Complications.COMPLICATION_TYPE_CURRENT_TEMPERATURE: {
+                var v = complicationValue(_top as Number);
+                return v == null ? "--" : v.toString() + "°";
+            }
+        }
+        return fieldData(_top as Number)[0] as String;
     }
 
     function drawField(dc as Dc, slot as Number, type as Number?) as Void {
@@ -620,18 +737,6 @@ class FaceView extends WatchUi.WatchFace {
         }
     }
 
-    // "12d" when the style asks for battery days and the device knows them.
-    private function batteryDaysText() as String? {
-        if (!_batteryDays) {
-            return null;
-        }
-        var stats = System.getSystemStats();
-        if (!(stats has :batteryInDays) || stats.batteryInDays == null) {
-            return null;
-        }
-        return stats.batteryInDays.toNumber().toString() + "d";
-    }
-
     // Weekday written out, then "2026 Dec 6", then a small digital time.
     // Seconds only while awake: in low power the face redraws once a minute.
     private function drawDate(dc as Dc, x as Number, y as Number) as Void {
@@ -645,21 +750,15 @@ class FaceView extends WatchUi.WatchFace {
             info.year.format("%d") + " " + info.month.toString() + " " + info.day.format("%d"),
             Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
 
-        _timeX = x;
-        _timeY = y + px(23);
-        if (_clockMode != CLOCK_OFF) {
-            drawClock(dc, _timeX, _timeY);
+        if (_showTime) {
+            drawClock(dc, x, y + px(23));
         }
     }
 
-    // HH:MM:SS (kept alive in low power by onPartialUpdate) or just HH:MM.
+    // Small digital time, hours and minutes.
     private function drawClock(dc as Dc, x as Number, y as Number) as Void {
         var t = System.getClockTime();
-        var time = hhmm(t.hour, t.min);
-        if (_clockMode == CLOCK_SECONDS) {
-            time += ":" + t.sec.format("%02d");
-        }
-        drawSpaced(dc, x, y, _time != null ? _time : _data, time, px(1));
+        drawSpaced(dc, x, y, _time != null ? _time : _data, hhmm(t.hour, t.min), px(1));
     }
 
     // Full weekday name. Garmin's long format still abbreviates on some
@@ -676,39 +775,104 @@ class FaceView extends WatchUi.WatchFace {
 
     private function drawHands(dc as Dc, cx as Number, cy as Number, r as Number) as Void {
         var t = System.getClockTime();
-        // In low power the minute hand steps once a minute, so the partial
-        // redraw inside the time box lines up with the rest of the hand.
+        // In low power the face redraws once a minute, so the minute hand
+        // steps with it instead of sitting between two marks.
         var sec = _sleeping ? 0 : t.sec;
         var minA = (t.min + sec / 60.0) / 60.0 * 2 * Math.PI;
         var hourA = ((t.hour % 12) + t.min / 60.0) / 12.0 * 2 * Math.PI;
-
-        stick(dc, cx, cy, hourA, r * 0.50, 0.0, px(6), FG);
-        stick(dc, cx, cy, minA, r * 0.80, 0.0, px(4), FG);
-
-        if (!_sleeping) {
-            var secA = t.sec / 60.0 * 2 * Math.PI;
-            stick(dc, cx, cy, secA, r * 0.86, r * 0.16, px(2), _accent);
-        }
-
-        dc.setColor(_accent, Graphics.COLOR_TRANSPARENT);
-        dc.fillCircle(cx, cy, px(5));
-        dc.setColor(BG, Graphics.COLOR_TRANSPARENT);
-        dc.fillCircle(cx, cy, px(2));
+        drawHandStyle(dc, cx, cy, r, hourA, minA, t.sec / 60.0 * 2 * Math.PI);
     }
 
-    // A straight hand with round caps and a thin black halo, so it stays
-    // clean over text and avoids the jagged corners of polygon hands.
-    private function stick(dc as Dc, cx as Number, cy as Number, a as Float,
-                           len as Float, tail as Float, width as Number, color as Number) as Void {
+    // Capsule along angle a from radius r0 to r1 (negative r0 = tail).
+    private function seg(dc as Dc, cx as Number, cy as Number, a as Float, r0 as Float, r1 as Float,
+                         width as Number, color as Number) as Void {
         var s = Math.sin(a);
         var c = Math.cos(a);
-        var x1 = cx - s * tail;
-        var y1 = cy + c * tail;
-        var x2 = cx + s * len;
-        var y2 = cy - c * len;
+        capsule(dc, cx + s * r0, cy - c * r0, cx + s * r1, cy - c * r1, width, color);
+    }
 
-        capsule(dc, x1, y1, x2, y2, width + px(3), BG);
-        capsule(dc, x1, y1, x2, y2, width, color);
+    // Seg with a black halo so it stays clean over the dial.
+    private function haloSeg(dc as Dc, cx as Number, cy as Number, a as Float, r0 as Float, r1 as Float,
+                             width as Number, color as Number) as Void {
+        seg(dc, cx, cy, a, r0, r1, width + px(3), BG);
+        seg(dc, cx, cy, a, r0, r1, width, color);
+    }
+
+    private function hub(dc as Dc, cx as Number, cy as Number, outer as Number, inner as Number) as Void {
+        dc.setColor(_accent, Graphics.COLOR_TRANSPARENT);
+        dc.fillCircle(cx, cy, outer);
+        dc.setColor(BG, Graphics.COLOR_TRANSPARENT);
+        dc.fillCircle(cx, cy, inner);
+    }
+
+    // Point at radius d along angle a, shifted sideways by off.
+    private function pt(cx as Number, cy as Number, a as Float, d as Float, off as Float) as [Float, Float] {
+        var s = Math.sin(a);
+        var c = Math.cos(a);
+        return [cx + s * d + c * off, cy - c * d + s * off];
+    }
+
+    // Faceted dauphine: lit left half, dimmed right half, like light on a polished hand.
+    private function dauphine(dc as Dc, cx as Number, cy as Number, a as Float, len as Float, hw as Float) as Void {
+        var back = -hw * 1.2;
+        var wide = len * 0.12;
+        var h = px(2).toFloat();
+        dc.setColor(BG, Graphics.COLOR_TRANSPARENT);
+        dc.fillPolygon([pt(cx, cy, a, back - h, 0.0), pt(cx, cy, a, wide, -hw - h),
+                        pt(cx, cy, a, len + h, 0.0), pt(cx, cy, a, wide, hw + h)]);
+        dc.setColor(FG, Graphics.COLOR_TRANSPARENT);
+        dc.fillPolygon([pt(cx, cy, a, back, 0.0), pt(cx, cy, a, wide, -hw), pt(cx, cy, a, len, 0.0)]);
+        dc.setColor(DIM, Graphics.COLOR_TRANSPARENT);
+        dc.fillPolygon([pt(cx, cy, a, back, 0.0), pt(cx, cy, a, len, 0.0), pt(cx, cy, a, wide, hw)]);
+    }
+
+    private function drawHandStyle(dc as Dc, cx as Number, cy as Number, r as Number,
+                                   hourA as Float, minA as Float, secA as Float) as Void {
+        var showSec = !_sleeping;
+        switch (_hands) {
+            case 1: {
+                // hairline: very slim hands, lollipop seconds
+                haloSeg(dc, cx, cy, hourA, 0.0, r * 0.50, px(3), FG);
+                haloSeg(dc, cx, cy, minA, 0.0, r * 0.82, px(2), FG);
+                if (showSec) {
+                    haloSeg(dc, cx, cy, secA, -r * 0.18, r * 0.88, px(1), _accent);
+                    var p = pt(cx, cy, secA, r * 0.66, 0.0);
+                    dc.setColor(BG, Graphics.COLOR_TRANSPARENT);
+                    dc.fillCircle(p[0], p[1], px(5));
+                    dc.setColor(_accent, Graphics.COLOR_TRANSPARENT);
+                    dc.setPenWidth(px(1));
+                    dc.drawCircle(p[0], p[1], px(4));
+                }
+                hub(dc, cx, cy, px(4), px(1));
+                break;
+            }
+            case 4: {
+                // floating batons: hands start away from the centre, ring hub
+                var gap = r * 0.09;
+                haloSeg(dc, cx, cy, hourA, gap, r * 0.50, px(5), FG);
+                haloSeg(dc, cx, cy, minA, gap, r * 0.80, px(3), FG);
+                if (showSec) {
+                    haloSeg(dc, cx, cy, secA, gap, r * 0.88, px(1), _accent);
+                    var p = pt(cx, cy, secA, r * 0.80, 0.0);
+                    dc.setColor(_accent, Graphics.COLOR_TRANSPARENT);
+                    dc.fillCircle(p[0], p[1], px(3));
+                }
+                dc.setColor(_accent, Graphics.COLOR_TRANSPARENT);
+                dc.setPenWidth(px(2));
+                dc.drawCircle(cx, cy, px(5));
+                break;
+            }
+            default: {
+                // dauphine: faceted tapered hands
+                dauphine(dc, cx, cy, hourA, r * 0.50, px(6).toFloat());
+                dauphine(dc, cx, cy, minA, r * 0.82, px(5).toFloat());
+                if (showSec) {
+                    haloSeg(dc, cx, cy, secA, -r * 0.18, r * 0.88, px(1), _accent);
+                }
+                hub(dc, cx, cy, px(4), px(1));
+                break;
+            }
+        }
     }
 
     private function capsule(dc as Dc, x1 as Float, y1 as Float, x2 as Float, y2 as Float,

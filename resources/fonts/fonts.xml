@@ -1,6 +1,7 @@
 <fonts>
-    <font id="Numerals" filename="numerals.fnt" antialias="true" />
     <font id="Data" filename="data.fnt" antialias="true" />
     <font id="Stat" filename="stat.fnt" antialias="true" />
     <font id="Date" filename="date.fnt" antialias="true" />
+    <font id="DialLight" filename="dial_light.fnt" antialias="true" />
+    <font id="DialSmall" filename="dial_small.fnt" antialias="true" />
 </fonts>

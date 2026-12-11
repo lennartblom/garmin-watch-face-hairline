@@ -1,12 +1,21 @@
 <strings>
     <string id="AppName">Hairline</string>
 
-    <string id="StyleSec">Time with seconds</string>
-    <string id="StyleSecDays">Seconds + battery days</string>
-    <string id="StyleMin">Time without seconds</string>
-    <string id="StyleMinDays">Minutes + battery days</string>
-    <string id="StyleOff">No digital time</string>
-    <string id="StyleOffDays">No time + battery days</string>
+    <string id="Style1">Railway · Dauphine</string>
+    <string id="Style2">Railway · Hairline</string>
+    <string id="Style3">Railway · Floating</string>
+    <string id="Style4">Quartet · Dauphine</string>
+    <string id="Style5">Quartet · Hairline</string>
+    <string id="Style6">Quartet · Floating</string>
+    <string id="Style7">Batons · Dauphine</string>
+    <string id="Style8">Batons · Hairline</string>
+    <string id="Style9">Batons · Floating</string>
+
+
+    <string id="ShowBoth">Logo + time</string>
+    <string id="ShowLogo">Logo only</string>
+    <string id="ShowTime">Time only</string>
+    <string id="ShowNone">No logo, no time</string>
 
     <string id="ColorOrange">Orange</string>
     <string id="ColorRed">Red</string>
