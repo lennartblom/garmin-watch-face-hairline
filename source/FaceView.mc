@@ -41,6 +41,7 @@ class FaceView extends WatchUi.WatchFace {
     const DIAL_BATONS = 1;
     const DIAL_QUARTET = 2;
     const DIAL_RAILWAY = 3;
+    const DIAL_CLASSIC = 4;
     const HANDS_HAIRLINE = 1;
     const HANDS_FLOATING = 4;
     const HANDS_DAUPHINE = 5;
@@ -81,6 +82,7 @@ class FaceView extends WatchUi.WatchFace {
     private var _stat as FontType?;
     private var _dialLight as FontType?;
     private var _dialSmall as FontType?;
+    private var _dialClassic as FontType?;
     private var _time as FontType?;
 
     function initialize() {
@@ -100,10 +102,10 @@ class FaceView extends WatchUi.WatchFace {
             return;
         }
         var style = cfg.styleId;
-        if (style == null || style < 1 || style > 9) {
+        if (style == null || style < 1 || style > 12) {
             style = DEFAULT_STYLE;
         }
-        _dial = [DIAL_RAILWAY, DIAL_QUARTET, DIAL_BATONS][(style - 1) / 3];
+        _dial = [DIAL_RAILWAY, DIAL_QUARTET, DIAL_BATONS, DIAL_CLASSIC][(style - 1) / 3];
         _hands = [HANDS_DAUPHINE, HANDS_HAIRLINE, HANDS_FLOATING][(style - 1) % 3];
 
         var show = cfg.complicationColor;
@@ -162,6 +164,7 @@ class FaceView extends WatchUi.WatchFace {
         _stat = WatchUi.loadResource(Rez.Fonts.Stat) as FontResource;
         _dialLight = WatchUi.loadResource(Rez.Fonts.DialLight) as FontResource;
         _dialSmall = WatchUi.loadResource(Rez.Fonts.DialSmall) as FontResource;
+        _dialClassic = _dialLight;
 
         // Garmin's own scalable system fonts, rasterised by the watch itself,
         // like its built-in faces. Falls back to the bitmap fonts above.
@@ -171,6 +174,10 @@ class FaceView extends WatchUi.WatchFace {
             var k = r / 130.0;
             var txt = Graphics.getVectorFont({ :face => ["RobotoCondensedRegular"], :size => (17 * k).toNumber() });
             var sm = Graphics.getVectorFont({ :face => ["RobotoCondensedRegular"], :size => (15 * k).toNumber() });
+            // The classic dial keeps the original Bionic numerals.
+            var classic = Graphics.getVectorFont({
+                :face => ["BionicSemiBold", "RobotoCondensedRegular"], :size => (24 * k).toNumber() });
+            if (classic != null) { _dialClassic = classic; }
             if (txt != null) { _date = txt; }
             if (sm != null) { _data = sm; }
             _time = Graphics.getVectorFont({ :face => ["RobotoCondensedRegular"], :size => (12 * k).toNumber() });
@@ -299,9 +306,33 @@ class FaceView extends WatchUi.WatchFace {
             dialBatons(dc, cx, cy, r);
         } else if (_dial == DIAL_QUARTET) {
             dialQuartet(dc, cx, cy, r);
+        } else if (_dial == DIAL_CLASSIC) {
+            dialClassic(dc, cx, cy, r);
         } else {
             dialRailway(dc, cx, cy, r);
         }
+    }
+
+    // The original Hairline dial: fine minute ticks at the rim, white hour
+    // ticks, accent quarters and all twelve numerals.
+    private function dialClassic(dc as Dc, cx as Number, cy as Number, r as Number) as Void {
+        var outer = r - px(2);
+        for (var i = 0; i < 60; i++) {
+            var major = (i % 5 == 0);
+            var quarter = (i % 15 == 0);
+            var len = quarter ? r * 0.09 : (major ? r * 0.07 : r * 0.035);
+            radial(dc, cx, cy, i, 60, outer - len, outer, px(quarter ? 3 : 2),
+                quarter ? _accent : (major ? FG : TRACK));
+        }
+        for (var h = 0; h < 12; h++) {
+            numeral(dc, cx, cy, h == 0 ? 12 : h, r * 0.73, _dialClassic, FG);
+        }
+    }
+
+    // 1 px lines: on the reflective MIP screen dark grey breaks up into dots,
+    // so hairlines are light grey there; AMOLED keeps the darker grey.
+    private function hairColor() as Number {
+        return _burnIn ? TRACK : DIM;
     }
 
     // Radial line at a clock position (i of n), from radius r0 out to r1.
@@ -339,7 +370,7 @@ class FaceView extends WatchUi.WatchFace {
     private function minuteTicks(dc as Dc, cx as Number, cy as Number, outer as Numeric, len as Numeric) as Void {
         for (var i = 0; i < 60; i++) {
             if (i % 5 != 0) {
-                radial(dc, cx, cy, i, 60, outer - len, outer, px(1), TRACK);
+                radial(dc, cx, cy, i, 60, outer - len, outer, px(1), hairColor());
             }
         }
     }
@@ -376,17 +407,19 @@ class FaceView extends WatchUi.WatchFace {
     private function dialRailway(dc as Dc, cx as Number, cy as Number, r as Number) as Void {
         var outer = r - px(4);
         var inner = outer - r * 0.05;
+        var hair = hairColor();
         dc.setPenWidth(px(1));
-        dc.setColor(TRACK, Graphics.COLOR_TRANSPARENT);
+        dc.setColor(hair, Graphics.COLOR_TRANSPARENT);
         dc.drawCircle(cx, cy, outer);
         dc.drawCircle(cx, cy, inner);
         for (var i = 0; i < 60; i++) {
             if (i % 5 != 0) {
-                radial(dc, cx, cy, i, 60, inner, outer, px(1), TRACK);
+                radial(dc, cx, cy, i, 60, inner, outer, px(1), hair);
             }
         }
+        // Hour ticks sit inside the track instead of crossing it.
         for (var h = 0; h < 12; h++) {
-            radial(dc, cx, cy, h, 12, inner - r * 0.03, outer, px(2), h % 3 == 0 ? _accent : FG);
+            radial(dc, cx, cy, h, 12, inner - r * 0.07, inner - px(2), px(2), h % 3 == 0 ? _accent : FG);
             numeral(dc, cx, cy, h == 0 ? 12 : h, r * 0.74, _dialSmall, DIM);
         }
     }

@@ -13,6 +13,9 @@
             <style id="7" label="@Strings.Style7"/>
             <style id="8" label="@Strings.Style8"/>
             <style id="9" label="@Strings.Style9"/>
+            <style id="10" label="@Strings.Style10"/>
+            <style id="11" label="@Strings.Style11"/>
+            <style id="12" label="@Strings.Style12"/>
         </styles>
 
         <!-- 1 = left field (near the 9), 2 = right field (near the 3),

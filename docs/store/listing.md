@@ -11,20 +11,20 @@ Copy-paste texts for the store submission form.
 | Price | Free |
 | Category | Watch face |
 | Devices | fēnix 8 / 9 (MIP and AMOLED), Enduro 3 / 4 — see `manifest.xml` |
-| Images | `cover-500x500.png`, `hero-1440x720.png`, `screen-1…5-*.png` (all in this folder) |
+| Images | `cover-500x500.png`, `hero-1440x720.png`, `screen-1…6-*.png` (all in this folder) |
 
 ## English
 
 **Short description**
 
-A quiet analog watch face with hairline arcs, two configurable data fields and six accent colours.
+A quiet analog watch face with twelve looks, hairline arcs, three configurable data fields and six accent colours.
 
 **Description**
 
 Hairline is a calm, dark analog watch face for MIP and AMOLED watches.
 
-• Nine looks: three dials (railway, quartet, batons) with three hand styles (dauphine, hairline, floating)
-• Two data fields of your choice: recovery time, steps, heart rate, Body Battery, stress, calories, floors climbed, intensity minutes, sunrise, sunset, notifications, or empty
+• Twelve looks: four dials (railway, quartet, batons, classic) with three hand styles (dauphine, hairline, floating)
+• Three data fields of your choice: recovery time, steps, heart rate, Body Battery, stress, calories, floors climbed, intensity minutes, sunrise, sunset, notifications, or empty
 • Hairline arcs show progress toward your goals
 • Weekday written out in full, date and a small digital time
 • Optional readout under the battery: battery days, solar input, temperature, sunrise, sunset or notifications
@@ -46,14 +46,14 @@ Customise everything on the watch with the built-in watch face editor: long-pres
 
 **Kurzbeschreibung**
 
-Ein ruhiges Analog-Zifferblatt mit feinen Bögen, zwei frei wählbaren Datenfeldern und sechs Akzentfarben.
+Ein ruhiges Analog-Zifferblatt mit zwölf Looks, feinen Bögen, drei frei wählbaren Datenfeldern und sechs Akzentfarben.
 
 **Beschreibung**
 
 Hairline ist ein ruhiges, dunkles Analog-Zifferblatt für MIP- und AMOLED-Uhren.
 
-• Neun Looks: drei Zifferblätter (Railway, Quartett, Stäbe) mit drei Zeigerformen (Dauphine, Hairline, Schwebend)
-• Zwei Datenfelder nach Wahl: Erholungszeit, Schritte, Herzfrequenz, Body Battery, Stress, Kalorien, Stockwerke, Intensitätsminuten, Sonnenaufgang, Sonnenuntergang, Benachrichtigungen oder leer
+• Zwölf Looks: vier Zifferblätter (Railway, Quartett, Stäbe, Klassisch) mit drei Zeigerformen (Dauphine, Hairline, Schwebend)
+• Drei Datenfelder nach Wahl: Erholungszeit, Schritte, Herzfrequenz, Body Battery, Stress, Kalorien, Stockwerke, Intensitätsminuten, Sonnenaufgang, Sonnenuntergang, Benachrichtigungen oder leer
 • Feine Bögen zeigen den Fortschritt zu deinen Zielen
 • Wochentag ausgeschrieben, Datum und eine kleine Digitalzeit
 • Optionale Anzeige unter dem Akku: Akku-Tage, Solar, Temperatur, Sonnenaufgang, Sonnenuntergang oder Benachrichtigungen

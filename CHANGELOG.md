@@ -2,6 +2,11 @@
 
 Store versions and their git tags.
 
+## Unreleased
+
+- New Classic dial, the original Hairline dial with minute ticks at the rim and all twelve numerals, as styles 10–12 (Classic · Dauphine / Hairline / Floating).
+- Railway on MIP: the track and its minute ticks are light grey, because dark grey 1 px lines break up into dots on the reflective screen. The hour ticks now sit inside the track instead of crossing it.
+
 ## 1.4.0 (`2026.12.5`)
 
 **Nine new looks.**
