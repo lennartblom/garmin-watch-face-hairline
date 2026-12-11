@@ -36,8 +36,9 @@ Customise everything on the watch with the built-in watch face editor: long-pres
 
 **What's new (1.4.0)**
 
-• Nine new looks: railway, quartet or baton dials with dauphine, hairline or floating hands, chosen as the style in the watch face editor
+• Twelve looks: railway, quartet, baton or classic dials with dauphine, hairline or floating hands, chosen as the style in the watch face editor
 • Finer, lighter numerals and thinner markers
+• Cleaner goal arcs that stop exactly at the goal mark
 • New data field under the battery: battery days, solar input, temperature, sunrise, sunset or notifications
 • Show or hide the wordmark and the digital time (editor: data colour)
 • The digital time now shows hours and minutes only, which saves battery
@@ -65,8 +66,9 @@ Alles lässt sich direkt auf der Uhr anpassen: Zifferblatt gedrückt halten, Wat
 
 **Neu in 1.4.0**
 
-• Neun neue Looks: Railway-, Quartett- oder Stäbe-Zifferblatt mit Dauphine-, Hairline- oder schwebenden Zeigern, wählbar als Stil im Watchface-Editor
+• Zwölf Looks: Railway-, Quartett-, Stäbe- oder klassisches Zifferblatt mit Dauphine-, Hairline- oder schwebenden Zeigern, wählbar als Stil im Watchface-Editor
 • Feinere, leichtere Ziffern und schlankere Indizes
+• Sauberere Zielbögen, die genau an der Zielmarke enden
 • Neues Datenfeld unter dem Akku: Akku-Tage, Solar, Temperatur, Sonnenaufgang, Sonnenuntergang oder Benachrichtigungen
 • Schriftzug und Digitalzeit ein- und ausblendbar (Editor: Datenfarbe)
 • Die Digitalzeit zeigt jetzt nur Stunden und Minuten, das spart Akku

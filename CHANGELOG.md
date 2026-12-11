@@ -2,17 +2,14 @@
 
 Store versions and their git tags.
 
-## Unreleased
-
-- New Classic dial, the original Hairline dial with minute ticks at the rim and all twelve numerals, as styles 10–12 (Classic · Dauphine / Hairline / Floating).
-- Railway on MIP: the track and its minute ticks are light grey, because dark grey 1 px lines break up into dots on the reflective screen. The hour ticks now sit inside the track instead of crossing it.
-
 ## 1.4.0 (`2026.12.5`)
 
-**Nine new looks.**
+**Twelve new looks.**
 
-- Three dials (railway, quartet, batons) combined with three hand styles (dauphine, hairline, floating), picked as the style in the watch face editor. Default: Railway · Hairline.
-- Finer numerals in Jost Light, sized per screen (260 to 466 px), and thinner markers.
+- Four dials (railway, quartet, batons, classic) combined with three hand styles (dauphine, hairline, floating), picked as the style in the watch face editor. Default: Railway · Hairline.
+- Classic is the original Hairline dial: minute ticks at the rim and all twelve numerals.
+- Finer numerals in Jost Light, sized per screen (260 to 466 px), and thinner markers. On MIP the 1 px lines are light grey, because dark grey breaks up into dots on the reflective screen.
+- Cleaner goal arcs: the progress is a band of even width with square ends that stops exactly at the limit marks, instead of round caps that kinked and ran past the goal mark.
 - New data field 3 under the battery: battery days, solar input, temperature, sunrise, sunset or notifications (empty by default). It replaces the battery-days styles.
 - The editor's data colour list switches the fēnix wordmark and the digital time on or off.
 - The digital time shows `HH:MM` only. The per-second low-power update and the seconds styles are gone, which saves battery.

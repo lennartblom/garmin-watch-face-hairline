@@ -424,7 +424,10 @@ class FaceView extends WatchUi.WatchFace {
         }
     }
 
-    // Hairline light-grey track with a white progress stroke and round ends.
+    // Hairline light-grey track with a white progress band. The band is a
+    // filled polygon with square ends, so it keeps an even width and stops
+    // exactly at the limit marks (a thick drawArc ends on whole degrees and
+    // its round caps ran past the goal mark).
     // startClock/span are clock degrees (0 = 12 o'clock, clockwise).
     private function drawGauge(dc as Dc, cx as Number, cy as Number, rad as Float,
                                startClock as Number, span as Number, frac as Float) as Void {
@@ -442,17 +445,32 @@ class FaceView extends WatchUi.WatchFace {
         limitTick(dc, cx, cy, startClock, rad - m, rad + m, DIM);
         limitTick(dc, cx, cy, startClock + span, rad - m, rad + m, frac >= 1.0 ? _accent : DIM);
 
-        if (frac <= 0.0) {
+        if (frac > 1.0) {
+            frac = 1.0;
+        }
+        if (frac * span < 1.0) {
             return;
         }
-        var endClock = startClock + span * frac;
         dc.setColor(FG, Graphics.COLOR_TRANSPARENT);
-        dc.setPenWidth(px(3));
-        if (frac > 0.02) {
-            dc.drawArc(cx, cy, ri, Graphics.ARC_CLOCKWISE, startG, norm(90 - endClock.toNumber()));
+        band(dc, cx, cy, rad, startClock, startClock + span * frac, 3 * _k);
+    }
+
+    // Ring segment between two clock angles (degrees), width w, square ends.
+    private function band(dc as Dc, cx as Number, cy as Number, rad as Float,
+                          from as Numeric, to as Numeric, w as Float) as Void {
+        var steps = ((to - from).abs() / 2.5).toNumber() + 1;
+        var ro = rad + w / 2.0;
+        var ri = rad - w / 2.0;
+        var pts = [];
+        for (var i = 0; i <= steps; i++) {
+            var a = Math.toRadians(from + (to - from) * i / steps.toFloat());
+            pts.add([cx + Math.sin(a) * ro, cy - Math.cos(a) * ro]);
         }
-        dot(dc, cx, cy, startClock, rad, 1.5 * _k);
-        dot(dc, cx, cy, endClock, rad, 1.5 * _k);
+        for (var i = steps; i >= 0; i--) {
+            var a = Math.toRadians(from + (to - from) * i / steps.toFloat());
+            pts.add([cx + Math.sin(a) * ri, cy - Math.cos(a) * ri]);
+        }
+        dc.fillPolygon(pts);
     }
 
     private function limitTick(dc as Dc, cx as Number, cy as Number, clockDeg as Numeric,
@@ -465,10 +483,6 @@ class FaceView extends WatchUi.WatchFace {
         dc.drawLine(cx + s * r0, cy - c * r0, cx + s * r1, cy - c * r1);
     }
 
-    private function dot(dc as Dc, cx as Number, cy as Number, clockDeg as Numeric, rad as Float, size as Float) as Void {
-        var a = Math.toRadians(clockDeg);
-        dc.fillCircle(cx + Math.sin(a) * rad, cy - Math.cos(a) * rad, size);
-    }
 
     // ---- data -------------------------------------------------------------
 
