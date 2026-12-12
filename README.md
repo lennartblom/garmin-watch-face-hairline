@@ -93,6 +93,10 @@ The tap areas are invisible and sit on top of the existing elements. If the firm
 | **Awake** (about 10 s after a wrist turn or button press) | full face, seconds hand | full face, seconds hand |
 | **Low power** | full face, redrawn once a minute, no seconds hand | always-on face: hour marks, outlined hands, date and time, about 2–3 % lit pixels, drifting a few pixels every minute against burn-in |
 
+## fēnix 6 Pro / Sapphire
+
+The `fenix6pro` target uses a reduced 260 px face with bundled bitmap fonts, recovery time and steps, and no native editor or touch shortcuts. While the watch sleeps, the face does not request per-second updates. Other fēnix 6 variants are not included.
+
 ## Build
 
 Requires the [Connect IQ SDK](https://developer.garmin.com/connect-iq/sdk/) (tested with 9.3) and a developer key.
