@@ -78,6 +78,10 @@ In low power the face redraws only the small clipped box around the digital time
 
 **Battery:** the per-second updates cost a little extra. If you don't need the seconds, choose a style without seconds in the editor and these updates stop completely.
 
+## fēnix 6 Pro / Sapphire
+
+The `fenix6pro` target uses a reduced 260 px face with bundled bitmap fonts, recovery time and steps, and no native editor or touch shortcuts. While the watch sleeps, the face does not request per-second updates. Other fēnix 6 variants are not included.
+
 ## Build
 
 Requires the [Connect IQ SDK](https://developer.garmin.com/connect-iq/sdk/) (tested with 9.3) and a developer key.
