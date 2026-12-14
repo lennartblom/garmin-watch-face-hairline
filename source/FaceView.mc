@@ -257,21 +257,22 @@ class FaceView extends WatchUi.WatchFace {
         _dialClassic = _dialLight;
 
         // Garmin's own scalable system fonts, rasterised by the watch itself,
-        // like its built-in faces. Falls back to the bitmap fonts above.
+        // like its built-in faces. Roboto where the watch has no condensed cut
+        // (Venu 3 / 3S); else the bitmap fonts above.
         if (TYPO > 0 && (Graphics has :getVectorFont)) {
             // Sizes are tuned for 260 px and grow with the screen (280 px: +8 %).
             var r = (dc.getWidth() < dc.getHeight() ? dc.getWidth() : dc.getHeight()) / 2.0;
             var k = r / 130.0;
-            var txt = Graphics.getVectorFont({ :face => ["RobotoCondensedRegular"], :size => (17 * k).toNumber() });
-            var sm = Graphics.getVectorFont({ :face => ["RobotoCondensedRegular"], :size => (15 * k).toNumber() });
+            var txt = Graphics.getVectorFont({ :face => ["RobotoCondensedRegular", "RobotoRegular"], :size => (17 * k).toNumber() });
+            var sm = Graphics.getVectorFont({ :face => ["RobotoCondensedRegular", "RobotoRegular"], :size => (15 * k).toNumber() });
             // The classic dial keeps the original Bionic numerals.
             var classic = Graphics.getVectorFont({
                 :face => ["BionicSemiBold", "RobotoCondensedRegular"], :size => (24 * k).toNumber() });
             if (classic != null) { _dialClassic = classic; }
             if (txt != null) { _date = txt; _dateVector = true; }
             if (sm != null) { _data = sm; }
-            _time = Graphics.getVectorFont({ :face => ["RobotoCondensedRegular"], :size => (12 * k).toNumber() });
-            _week = Graphics.getVectorFont({ :face => ["RobotoCondensedRegular"], :size => (WEEK_SIZE * k).toNumber() });
+            _time = Graphics.getVectorFont({ :face => ["RobotoCondensedRegular", "RobotoRegular"], :size => (12 * k).toNumber() });
+            _week = Graphics.getVectorFont({ :face => ["RobotoCondensedRegular", "RobotoRegular"], :size => (WEEK_SIZE * k).toNumber() });
         }
     }
 

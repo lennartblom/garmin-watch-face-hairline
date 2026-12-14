@@ -1,5 +1,6 @@
 project.manifest = manifest.xml
-# FĒNIX wordmark on every fenix, not on the Enduro 3 / 4 or the Forerunners.
+# FĒNIX wordmark on every fenix, not on the Enduro, Forerunner, epix, MARQ, D2,
+# Descent, Approach, Venu or vivoactive.
 base.excludeAnnotations = nobrand
 enduro3.excludeAnnotations = brand
 enduro4.excludeAnnotations = brand
@@ -23,6 +24,27 @@ fr57042mm.excludeAnnotations = brand
 fr170.excludeAnnotations = brand
 fr170m.excludeAnnotations = brand
 fr70.excludeAnnotations = brand
+venu3s.excludeAnnotations = brand
+epix2.excludeAnnotations = brand
+epix2pro42mm.excludeAnnotations = brand
+epix2pro47mm.excludeAnnotations = brand
+epix2pro51mm.excludeAnnotations = brand
+marq2.excludeAnnotations = brand
+marq2aviator.excludeAnnotations = brand
+d2mach1.excludeAnnotations = brand
+descentmk343mm.excludeAnnotations = brand
+descentmk351mm.excludeAnnotations = brand
+approachs7042mm.excludeAnnotations = brand
+approachs7047mm.excludeAnnotations = brand
+venu3.excludeAnnotations = brand
+marq3.excludeAnnotations = brand
+d2mach2.excludeAnnotations = brand
+d2mach2pro.excludeAnnotations = brand
+approachs7243mm.excludeAnnotations = brand
+approachs7247mm.excludeAnnotations = brand
+venu441mm.excludeAnnotations = brand
+venu445mm.excludeAnnotations = brand
+vivoactive6.excludeAnnotations = brand
 
 # Settings in the Connect IQ phone app for the watches without the on-device
 # editor. The fenix 6 (CIQ 3.4) gets a shorter field list.
@@ -53,3 +75,16 @@ fr965.resourcePath = $(fr965.resourcePath);resources-appsettings;resources-appse
 fr165.resourcePath = $(fr165.resourcePath);resources-appsettings;resources-appsettings-fenix7
 fr165m.resourcePath = $(fr165m.resourcePath);resources-appsettings;resources-appsettings-fenix7
 fr265s.resourcePath = $(fr265s.resourcePath);resources-appsettings;resources-appsettings-fenix7
+venu3s.resourcePath = $(venu3s.resourcePath);resources-appsettings;resources-appsettings-fenix7
+epix2.resourcePath = $(epix2.resourcePath);resources-appsettings;resources-appsettings-fenix7
+epix2pro42mm.resourcePath = $(epix2pro42mm.resourcePath);resources-appsettings;resources-appsettings-fenix7
+epix2pro47mm.resourcePath = $(epix2pro47mm.resourcePath);resources-appsettings;resources-appsettings-fenix7
+epix2pro51mm.resourcePath = $(epix2pro51mm.resourcePath);resources-appsettings;resources-appsettings-fenix7
+marq2.resourcePath = $(marq2.resourcePath);resources-appsettings;resources-appsettings-fenix7
+marq2aviator.resourcePath = $(marq2aviator.resourcePath);resources-appsettings;resources-appsettings-fenix7
+d2mach1.resourcePath = $(d2mach1.resourcePath);resources-appsettings;resources-appsettings-fenix7
+descentmk343mm.resourcePath = $(descentmk343mm.resourcePath);resources-appsettings;resources-appsettings-fenix7
+descentmk351mm.resourcePath = $(descentmk351mm.resourcePath);resources-appsettings;resources-appsettings-fenix7
+approachs7042mm.resourcePath = $(approachs7042mm.resourcePath);resources-appsettings;resources-appsettings-fenix7
+approachs7047mm.resourcePath = $(approachs7047mm.resourcePath);resources-appsettings;resources-appsettings-fenix7
+venu3.resourcePath = $(venu3.resourcePath);resources-appsettings;resources-appsettings-fenix7

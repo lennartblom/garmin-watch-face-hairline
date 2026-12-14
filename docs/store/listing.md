@@ -6,11 +6,11 @@ Copy-paste texts for the store submission form.
 | --- | --- |
 | App name | Hairline |
 | App type | Watch face |
-| Version | 1.10.1 |
+| Version | 1.11.0 |
 | Package | `bin/Hairline.iq` (built with `tools/build.sh`) |
 | Price | Free |
 | Category | Watch face |
-| Devices | fēnix 6 / 7 / 8 / 9 (MIP and AMOLED), Enduro 3 / 4, Forerunner 70 / 165 / 170 / 245 / 255 / 265 / 265S / 570 / 645 / 745 / 945 / 955 / 965 / 970 — see `manifest.xml` |
+| Devices | fēnix 6 / 7 / 8 / 9 (MIP and AMOLED), Enduro 3 / 4, Forerunner 70 / 165 / 170 / 245 / 255 / 265 / 265S / 570 / 645 / 745 / 945 / 955 / 965 / 970, epix (Gen 2) / Pro, MARQ (Gen 2 / 3), D2 Mach 1 / 2, Descent Mk3, Approach S70 / S72, Venu 3 / 3S / 4, vívoactive 6, fēnix E — see `manifest.xml` |
 | Images | `cover-500x500.png`, `hero-1440x720.png`, `screen-1…5-*.png` (all in this folder) |
 
 Screenshots, in this order:
@@ -27,9 +27,9 @@ Screenshots, in this order:
 
 A calm analog watch face with sixteen looks, the days of the week, hairline arcs, three data fields and six accent colours.
 
-**Description** (2546 of 4000 characters)
+**Description** (2711 of 4000 characters)
 
-Hairline is a calm, dark analog watch face for MIP and AMOLED: fine hairline arcs, grey details and a single accent colour. For the fēnix 6, 7, 8 and 9, the Enduro 3 and 4 and many Forerunners.
+Hairline is a calm, dark analog watch face for MIP and AMOLED: fine hairline arcs, grey details and a single accent colour. For the fēnix, Enduro, Forerunner, epix, MARQ, D2, Descent, Approach, Venu and vívoactive.
 
 LOOKS
 • Sixteen looks: four dials (Railway, Quartet, Batons, Classic) with three hand styles (Dauphine, Hairline, Floating)
@@ -51,18 +51,23 @@ AMOLED
 • The seconds hand appears only while the watch is awake, on MIP and AMOLED
 
 CUSTOMISE
-fēnix 8 / 9, Enduro 3 / 4 and Forerunner 70 / 170 / 570 / 970: everything is set on the watch in the built-in watch face editor, no phone app needed. Long-press the watch face, choose Watch Face, select Hairline and choose Customise. You can save up to four configurations as separate faces.
+fēnix 8 / 9 / E, Enduro 3 / 4, Forerunner 70 / 170 / 570 / 970, MARQ (Gen 3), D2 Mach 2, Approach S72, Venu 4 and vívoactive 6: everything is set on the watch in the built-in watch face editor, no phone app needed. Long-press the watch face, choose Watch Face, select Hairline and choose Customise. You can save up to four configurations as separate faces.
 • Style: the sixteen looks
 • Data 1, 2 and 3: the three fields
 • Accent colour
 • Data colour: logo and time, logo only, time only, or neither; each also with coloured arcs
 
-fēnix 6 / 7 and the other Forerunners: the same options are in the Connect IQ app on your phone under My Device → Hairline → Settings. Without changes the face shows the Classic dial with hairline hands.
+fēnix 6 / 7, the other Forerunners, epix (Gen 2), MARQ (Gen 2), D2 Mach 1, Descent Mk3, Approach S70 and Venu 3 / 3S: the same options are in the Connect IQ app on your phone under My Device → Hairline → Settings. Without changes the face shows the Classic dial with hairline hands.
 The fēnix 6 and the Forerunner 245 / 645 / 745 / 945 leave out the week styles and the Body Battery, stress, sunrise, sunset, solar and temperature fields.
 
 Free, no ads, no data leaves the watch. Source code and changelog: github.com/lennartblom/garmin-watch-face-hairline
 
-**What's new (1.10.1)**
+**What's new (1.11.0)**
+
+• 22 more watches: epix (Gen 2), epix Pro, MARQ (Gen 2 / 3), D2 Mach 1 / 2, Descent Mk3, Approach S70 / S72, Venu 3 / 3S / 4, vívoactive 6 and fēnix E
+• fēnix E, MARQ (Gen 3), D2 Mach 2, Approach S72, Venu 4 and vívoactive 6: set up on the watch in the watch face editor; the others in the Connect IQ app
+
+**1.10.1**
 
 • Larger value under the battery: data field 3 now has the size of the left and right values
 
@@ -78,9 +83,9 @@ Free, no ads, no data leaves the watch. Source code and changelog: github.com/le
 
 Ein ruhiges Analog-Zifferblatt mit sechzehn Looks, den Wochentagen, feinen Bögen, drei Datenfeldern und sechs Akzentfarben.
 
-**Beschreibung** (2619 von 4000 Zeichen)
+**Beschreibung** (2780 von 4000 Zeichen)
 
-Hairline ist ein ruhiges, dunkles Analog-Zifferblatt für MIP und AMOLED: feine Bögen, graue Details und eine einzige Akzentfarbe. Für die fēnix 6, 7, 8 und 9, die Enduro 3 und 4 und viele Forerunner.
+Hairline ist ein ruhiges, dunkles Analog-Zifferblatt für MIP und AMOLED: feine Bögen, graue Details und eine einzige Akzentfarbe. Für fēnix, Enduro, Forerunner, epix, MARQ, D2, Descent, Approach, Venu und vívoactive.
 
 LOOKS
 • Sechzehn Looks: vier Zifferblätter (Railway, Quartett, Stäbe, Klassisch) mit drei Zeigerformen (Dauphine, Hairline, Schwebend)
@@ -102,18 +107,23 @@ AMOLED
 • Der Sekundenzeiger erscheint nur, solange die Uhr wach ist, auf MIP und AMOLED
 
 ANPASSEN
-fēnix 8 / 9, Enduro 3 / 4 und Forerunner 70 / 170 / 570 / 970: alles direkt auf der Uhr im eingebauten Watchface-Editor, ohne Handy-App. Zifferblatt gedrückt halten, Watchface wählen, Hairline auswählen und Anpassen. Bis zu vier Konfigurationen lassen sich als eigene Zifferblätter speichern.
+fēnix 8 / 9 / E, Enduro 3 / 4, Forerunner 70 / 170 / 570 / 970, MARQ (Gen 3), D2 Mach 2, Approach S72, Venu 4 und vívoactive 6: alles direkt auf der Uhr im eingebauten Watchface-Editor, ohne Handy-App. Zifferblatt gedrückt halten, Watchface wählen, Hairline auswählen und Anpassen. Bis zu vier Konfigurationen lassen sich als eigene Zifferblätter speichern.
 • Stil: die sechzehn Looks
 • Daten 1, 2 und 3: die drei Felder
 • Akzentfarbe
 • Datenfarbe: Logo und Uhrzeit, nur Logo, nur Uhrzeit oder keins davon; jeweils auch mit farbigen Bögen
 
-fēnix 6 / 7 und die übrigen Forerunner: dieselben Optionen gibt es in der Connect IQ App auf dem Handy unter Mein Gerät → Hairline → Einstellungen. Ohne Änderungen zeigen sie das klassische Zifferblatt mit Hairline-Zeigern.
+fēnix 6 / 7, die übrigen Forerunner, epix (Gen 2), MARQ (Gen 2), D2 Mach 1, Descent Mk3, Approach S70 und Venu 3 / 3S: dieselben Optionen gibt es in der Connect IQ App auf dem Handy unter Mein Gerät → Hairline → Einstellungen. Ohne Änderungen zeigen sie das klassische Zifferblatt mit Hairline-Zeigern.
 Die fēnix 6 und die Forerunner 245 / 645 / 745 / 945 haben keine Wochen-Stile und keine Felder für Body Battery, Stress, Sonnenaufgang, Sonnenuntergang, Solar und Temperatur.
 
 Kostenlos, ohne Werbung, keine Daten verlassen die Uhr. Quellcode und Changelog: github.com/lennartblom/garmin-watch-face-hairline
 
-**Neu in 1.10.1**
+**Neu in 1.11.0**
+
+• 22 weitere Uhren: epix (Gen 2), epix Pro, MARQ (Gen 2 / 3), D2 Mach 1 / 2, Descent Mk3, Approach S70 / S72, Venu 3 / 3S / 4, vívoactive 6 und fēnix E
+• fēnix E, MARQ (Gen 3), D2 Mach 2, Approach S72, Venu 4 und vívoactive 6: Einstellungen direkt auf der Uhr im Watchface-Editor; die anderen in der Connect IQ App
+
+**1.10.1**
 
 • Größerer Wert unter dem Akku: Datenfeld 3 hat jetzt die Größe der Werte links und rechts
 

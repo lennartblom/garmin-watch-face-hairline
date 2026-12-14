@@ -2,6 +2,17 @@
 
 Store versions and their git tags.
 
+## 1.11.0 (`2026.12.14`)
+
+**More watches: epix, MARQ, D2, Descent, Approach, Venu, vívoactive and fēnix E.**
+
+- Twenty-two more models, all AMOLED on screen sizes the face already supports (390 / 416 / 454 px), with the week styles.
+- Settings in the Connect IQ phone app, like the fēnix 7: epix (Gen 2), epix Pro (Gen 2) 42 / 47 / 51mm, MARQ (Gen 2) and MARQ Aviator (Gen 2), D2 Mach 1, Descent Mk3 43 / 51mm, Approach S70 42 / 47mm, Venu 3 and Venu 3S.
+- Set up on the watch in the built-in watch face editor, like the fēnix 8 / 9: fēnix E, MARQ (Gen 3), D2 Mach 2 and Mach 2 Pro, Approach S72 43 / 47mm, Venu 4 41 / 45mm and vívoactive 6.
+- The fēnix E shows the FĒNIX wordmark; the others do not.
+- The Venu 3 / 3S have Garmin's Roboto but not the condensed cut the face uses elsewhere, so there the text is set in Roboto.
+- No changes on the other watches.
+
 ## 1.10.1 (`2026.12.13`)
 
 **Larger value under the battery.**

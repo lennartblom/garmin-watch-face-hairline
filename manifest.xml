@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
 <iq:manifest version="3" xmlns:iq="http://www.garmin.com/xml/connectiq">
-    <iq:application id="2de02fc61eb540379e1674e3b11c3b4d" type="watchface" name="@Strings.AppName" entry="FaceApp" launcherIcon="@Drawables.LauncherIcon" minApiLevel="3.2.0" version="1.10.1">
+    <iq:application id="2de02fc61eb540379e1674e3b11c3b4d" type="watchface" name="@Strings.AppName" entry="FaceApp" launcherIcon="@Drawables.LauncherIcon" minApiLevel="3.2.0" version="1.11.0">
         <iq:products>
             <!-- MIP without the editor (Connect IQ 3.4 / 5.2): Classic dial, 240 / 260 / 280 px -->
             <iq:product id="fenix6"/>
@@ -32,6 +32,7 @@
             <iq:product id="fenix9pro43mm"/>
             <iq:product id="fenix9pro47mm"/>
             <iq:product id="fenix9pro51mm"/>
+            <iq:product id="fenixe"/>
             <!-- Forerunner on the same screen sizes, without the FĒNIX wordmark.
                  MIP 240 px, Connect IQ 3.2 - 3.4: settings like the fenix 6 -->
             <iq:product id="fr245"/>
@@ -46,10 +47,11 @@
             <iq:product id="fr955"/>
             <iq:product id="fr265"/>
             <iq:product id="fr965"/>
-            <!-- Connect IQ 5.2, no editor, AMOLED 390 / 360 px: settings like the fenix 7 -->
+            <!-- Connect IQ 5.2, no editor, AMOLED 390 / 360 px (Forerunner 165 / 265S, Venu 3S): settings like the fenix 7 -->
             <iq:product id="fr165"/>
             <iq:product id="fr165m"/>
             <iq:product id="fr265s"/>
+            <iq:product id="venu3s"/>
             <!-- AMOLED with the on-device editor: 390 / 454 px -->
             <iq:product id="fr57042mm"/>
             <iq:product id="fr57047mm"/>
@@ -57,6 +59,29 @@
             <iq:product id="fr170"/>
             <iq:product id="fr170m"/>
             <iq:product id="fr70"/>
+            <!-- epix, MARQ, D2, Descent, Approach, Venu, vivoactive: AMOLED 390 / 416 / 454 px,
+                 without the FĒNIX wordmark. Connect IQ 5.1 / 5.2, no editor: settings like the fenix 7 -->
+            <iq:product id="epix2"/>
+            <iq:product id="epix2pro42mm"/>
+            <iq:product id="epix2pro47mm"/>
+            <iq:product id="epix2pro51mm"/>
+            <iq:product id="marq2"/>
+            <iq:product id="marq2aviator"/>
+            <iq:product id="d2mach1"/>
+            <iq:product id="descentmk343mm"/>
+            <iq:product id="descentmk351mm"/>
+            <iq:product id="approachs7042mm"/>
+            <iq:product id="approachs7047mm"/>
+            <iq:product id="venu3"/>
+            <!-- With the on-device editor -->
+            <iq:product id="marq3"/>
+            <iq:product id="d2mach2"/>
+            <iq:product id="d2mach2pro"/>
+            <iq:product id="approachs7243mm"/>
+            <iq:product id="approachs7247mm"/>
+            <iq:product id="venu441mm"/>
+            <iq:product id="venu445mm"/>
+            <iq:product id="vivoactive6"/>
         </iq:products>
         <iq:permissions>
             <iq:uses-permission id="ComplicationSubscriber"/>
