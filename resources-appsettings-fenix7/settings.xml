@@ -17,8 +17,6 @@
             <listEntry value="10">@Strings.Style10</listEntry>
             <listEntry value="11">@Strings.Style11</listEntry>
             <listEntry value="12">@Strings.Style12</listEntry>
-            <listEntry value="17">@Strings.Style17</listEntry>
-            <listEntry value="18">@Strings.Style18</listEntry>
             <listEntry value="16">@Strings.Style16</listEntry>
         </settingConfig>
     </setting>

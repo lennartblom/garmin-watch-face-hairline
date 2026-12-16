@@ -11,6 +11,7 @@ Store versions and their git tags.
 - Set up on the watch in the built-in watch face editor, like the fēnix 8 / 9: fēnix E, MARQ (Gen 3), D2 Mach 2 and Mach 2 Pro, Approach S72 43 / 47mm, Venu 4 41 / 45mm and vívoactive 6.
 - The fēnix E shows the FĒNIX wordmark; the others do not.
 - The Venu 3 / 3S have Garmin's Roboto but not the condensed cut the face uses elsewhere, so there the text is set in Roboto.
+- fēnix 6 and the Forerunner 245 / 645 / 745 / 945: two more Classic looks in the Connect IQ app, *Classic · Soft Hands* (grey hands behind the data) and *Classic · Orbit Solid* (dots for hours and minutes outside the numerals), contributed by Qbert222 (#11).
 - No changes on the other watches.
 
 ## 1.10.1 (`2026.12.13`)

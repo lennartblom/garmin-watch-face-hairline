@@ -27,7 +27,7 @@ Screenshots, in this order:
 
 A calm analog watch face with sixteen looks, the days of the week, hairline arcs, three data fields and six accent colours.
 
-**Description** (2711 of 4000 characters)
+**Description** (2782 of 4000 characters)
 
 Hairline is a calm, dark analog watch face for MIP and AMOLED: fine hairline arcs, grey details and a single accent colour. For the fēnix, Enduro, Forerunner, epix, MARQ, D2, Descent, Approach, Venu and vívoactive.
 
@@ -58,7 +58,7 @@ fēnix 8 / 9 / E, Enduro 3 / 4, Forerunner 70 / 170 / 570 / 970, MARQ (Gen 3), D
 • Data colour: logo and time, logo only, time only, or neither; each also with coloured arcs
 
 fēnix 6 / 7, the other Forerunners, epix (Gen 2), MARQ (Gen 2), D2 Mach 1, Descent Mk3, Approach S70 and Venu 3 / 3S: the same options are in the Connect IQ app on your phone under My Device → Hairline → Settings. Without changes the face shows the Classic dial with hairline hands.
-The fēnix 6 and the Forerunner 245 / 645 / 745 / 945 leave out the week styles and the Body Battery, stress, sunrise, sunset, solar and temperature fields.
+The fēnix 6 and the Forerunner 245 / 645 / 745 / 945 leave out the week styles and the Body Battery, stress, sunrise, sunset, solar and temperature fields. In return they get two more Classic looks: Soft Hands and Orbit Solid.
 
 Free, no ads, no data leaves the watch. Source code and changelog: github.com/lennartblom/garmin-watch-face-hairline
 
@@ -66,6 +66,7 @@ Free, no ads, no data leaves the watch. Source code and changelog: github.com/le
 
 • 22 more watches: epix (Gen 2), epix Pro, MARQ (Gen 2 / 3), D2 Mach 1 / 2, Descent Mk3, Approach S70 / S72, Venu 3 / 3S / 4, vívoactive 6 and fēnix E
 • fēnix E, MARQ (Gen 3), D2 Mach 2, Approach S72, Venu 4 and vívoactive 6: set up on the watch in the watch face editor; the others in the Connect IQ app
+• fēnix 6 and Forerunner 245 / 645 / 745 / 945: two more Classic looks, Soft Hands and Orbit Solid
 
 **1.10.1**
 
@@ -83,7 +84,7 @@ Free, no ads, no data leaves the watch. Source code and changelog: github.com/le
 
 Ein ruhiges Analog-Zifferblatt mit sechzehn Looks, den Wochentagen, feinen Bögen, drei Datenfeldern und sechs Akzentfarben.
 
-**Beschreibung** (2780 von 4000 Zeichen)
+**Beschreibung** (2868 von 4000 Zeichen)
 
 Hairline ist ein ruhiges, dunkles Analog-Zifferblatt für MIP und AMOLED: feine Bögen, graue Details und eine einzige Akzentfarbe. Für fēnix, Enduro, Forerunner, epix, MARQ, D2, Descent, Approach, Venu und vívoactive.
 
@@ -114,7 +115,7 @@ fēnix 8 / 9 / E, Enduro 3 / 4, Forerunner 70 / 170 / 570 / 970, MARQ (Gen 3), D
 • Datenfarbe: Logo und Uhrzeit, nur Logo, nur Uhrzeit oder keins davon; jeweils auch mit farbigen Bögen
 
 fēnix 6 / 7, die übrigen Forerunner, epix (Gen 2), MARQ (Gen 2), D2 Mach 1, Descent Mk3, Approach S70 und Venu 3 / 3S: dieselben Optionen gibt es in der Connect IQ App auf dem Handy unter Mein Gerät → Hairline → Einstellungen. Ohne Änderungen zeigen sie das klassische Zifferblatt mit Hairline-Zeigern.
-Die fēnix 6 und die Forerunner 245 / 645 / 745 / 945 haben keine Wochen-Stile und keine Felder für Body Battery, Stress, Sonnenaufgang, Sonnenuntergang, Solar und Temperatur.
+Die fēnix 6 und die Forerunner 245 / 645 / 745 / 945 haben keine Wochen-Stile und keine Felder für Body Battery, Stress, Sonnenaufgang, Sonnenuntergang, Solar und Temperatur. Dafür gibt es dort zwei weitere klassische Looks: Dezente Zeiger und Umlaufende Punkte.
 
 Kostenlos, ohne Werbung, keine Daten verlassen die Uhr. Quellcode und Changelog: github.com/lennartblom/garmin-watch-face-hairline
 
@@ -122,6 +123,7 @@ Kostenlos, ohne Werbung, keine Daten verlassen die Uhr. Quellcode und Changelog:
 
 • 22 weitere Uhren: epix (Gen 2), epix Pro, MARQ (Gen 2 / 3), D2 Mach 1 / 2, Descent Mk3, Approach S70 / S72, Venu 3 / 3S / 4, vívoactive 6 und fēnix E
 • fēnix E, MARQ (Gen 3), D2 Mach 2, Approach S72, Venu 4 und vívoactive 6: Einstellungen direkt auf der Uhr im Watchface-Editor; die anderen in der Connect IQ App
+• fēnix 6 und Forerunner 245 / 645 / 745 / 945: zwei weitere klassische Looks, Dezente Zeiger und Umlaufende Punkte
 
 **1.10.1**
 

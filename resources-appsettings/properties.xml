@@ -1,6 +1,6 @@
 <!-- Settings in the Connect IQ phone app, for watches without the on-device
      editor (fenix 6 / 7). The values are the same codes the editor hands to
-     FaceView.applyConfig: styles 1-18 (13-16 not on the fenix 6), complication type numbers (0 = empty),
+     FaceView.applyConfig: styles 1-18 (13-16 not on the fenix 6, 17-18 only there), complication type numbers (0 = empty),
      accent colour, and the grey that switches the wordmark and the time. -->
 <properties>
     <property id="Style" type="number">11</property>
