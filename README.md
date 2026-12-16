@@ -84,6 +84,13 @@ The accent colour tints the seconds hand, the hub, the quarter ticks, the goal m
 
 The fēnix 6 and 7 have no on-device editor. There the same options are in the **Connect IQ phone app** (*My Device → Hairline → Settings*). Without changes they show the original **Classic** dial with hairline hands.
 
+The phone **Style** list includes two optional Classic looks that keep the existing dial and readouts:
+
+- **Classic · Soft Hands**: continuous grey hour and minute hands behind the data, with the accent seconds hand drawn above it while awake.
+- **Classic · Orbit Solid**: a larger solid accent dot for hours and a white dot for minutes travel outside the numerals, leaving the data unobstructed. An accent rim tick shows seconds while awake.
+
+The default style and on-watch editor options are unchanged.
+
 The fēnix 7 offers the full list above; the data colour is called *Logo, time and arcs* there. The fēnix 6 (Connect IQ 3.4) has no complications, so it leaves out Body Battery, stress, sunrise and sunset, solar input and temperature. It cannot turn text either, so it does not offer the week styles.
 
 ## Touch shortcuts

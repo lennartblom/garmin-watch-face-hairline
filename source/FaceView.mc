@@ -49,6 +49,9 @@ class FaceView extends WatchUi.WatchFace {
     // Styles 13 to 16: each dial with the hairline hands and the week on an
     // arc around the 6 (not on the fenix 6, which cannot turn text).
     const WEEK_STYLES = 13;
+    // Extra Classic styles in the existing phone Style selector.
+    const STYLE_SOFT_HANDS = 17;
+    const STYLE_ORBIT_SOLID = 18;
     // Battery arc over the 12 (radius as a fraction of the screen radius),
     // shown when data field 3 is set to the battery.
     const BATTERY_ARC_R = 0.58;
@@ -101,6 +104,8 @@ class FaceView extends WatchUi.WatchFace {
     private var _accent as Number = DEFAULT_ACCENT;
     private var _dial as Number = DIAL_RAILWAY;
     private var _hands as Number = HANDS_HAIRLINE;
+    private var _softHands as Boolean = false;
+    private var _orbitSolid as Boolean = false;
     // Week style chosen, and whether this frame draws it (the watch can).
     private var _weekStyle as Boolean = false;
     private var _weekOn as Boolean = false;
@@ -172,6 +177,14 @@ class FaceView extends WatchUi.WatchFace {
     }
 
     private function applyStyle(style as Number?) as Void {
+        _softHands = style == STYLE_SOFT_HANDS;
+        _orbitSolid = style == STYLE_ORBIT_SOLID;
+        if (_softHands || _orbitSolid) {
+            _dial = DIAL_CLASSIC;
+            _hands = HANDS_HAIRLINE;
+            _weekStyle = false;
+            return;
+        }
         if (style == null || style < 1 || style > WEEK_STYLES + 3) {
             style = DEFAULT_STYLE;
         }
@@ -295,6 +308,10 @@ class FaceView extends WatchUi.WatchFace {
         }
 
         _weekOn = _weekStyle && _week != null && (dc has :drawAngledText);
+        var softSeconds = 0.0;
+        if (_softHands) {
+            softSeconds = drawSoftHands(dc, cx, cy, r);
+        }
         drawDial(dc, cx, cy, r);
 
         // Two data fields hugging the 9 and the 3: icon, value and a short
@@ -332,7 +349,13 @@ class FaceView extends WatchUi.WatchFace {
         if (_weekOn) {
             drawWeek(dc, cx, cy, r);
         }
-        drawHands(dc, cx, cy, r);
+        if (_orbitSolid) {
+            drawOrbitSolid(dc, cx, cy, r);
+        } else if (_softHands) {
+            drawHairlineSecondsAndHub(dc, cx, cy, r, softSeconds);
+        } else {
+            drawHands(dc, cx, cy, r);
+        }
     }
 
     function onEnterSleep() as Void {
@@ -1130,6 +1153,34 @@ class FaceView extends WatchUi.WatchFace {
 
     // ---- hands --------------------------------------------------------------
 
+    // Paint the hour/minute hands before the dial and its data, with no masks.
+    private function drawSoftHands(dc as Dc, cx as Number, cy as Number, r as Number) as Float {
+        var t = System.getClockTime();
+        var sec = _sleeping ? 0 : t.sec;
+        var hourA = ((t.hour % 12) + t.min / 60.0) / 12.0 * 2 * Math.PI;
+        var minA = (t.min + sec / 60.0) / 60.0 * 2 * Math.PI;
+        haloSeg(dc, cx, cy, hourA, 0.0, r * 0.50, px(3), TRACK);
+        haloSeg(dc, cx, cy, minA, 0.0, r * 0.82, px(2), TRACK);
+        return t.sec / 60.0 * 2 * Math.PI;
+    }
+
+    // A shared lane between the numerals and ticks. At alignment a thin
+    // border of the larger accent dot stays visible around the minute dot.
+    private function drawOrbitSolid(dc as Dc, cx as Number, cy as Number, r as Number) as Void {
+        var t = System.getClockTime();
+        var radius = r * 0.85;
+        var hp = pt(cx, cy, ((t.hour % 12) + t.min / 60.0) * Math.PI / 6.0, radius, 0.0);
+        var mp = pt(cx, cy, t.min * Math.PI / 30.0, radius, 0.0);
+        dc.setColor(_accent, Graphics.COLOR_TRANSPARENT);
+        dc.fillCircle(hp[0], hp[1], px(5));
+        dc.setColor(FG, Graphics.COLOR_TRANSPARENT);
+        dc.fillCircle(mp[0], mp[1], px(3));
+        // Preserve the cardinal accents. Seconds are a rim tick only while awake.
+        if (!_sleeping && t.sec % 15 != 0) {
+            radial(dc, cx, cy, t.sec, 60, r - px(4), r - px(2), px(2), _accent);
+        }
+    }
+
     private function drawHands(dc as Dc, cx as Number, cy as Number, r as Number) as Void {
         var t = System.getClockTime();
         // In low power the face redraws once a minute, so the minute hand
@@ -1191,16 +1242,7 @@ class FaceView extends WatchUi.WatchFace {
                 // hairline: very slim hands, lollipop seconds
                 haloSeg(dc, cx, cy, hourA, 0.0, r * 0.50, px(3), FG);
                 haloSeg(dc, cx, cy, minA, 0.0, r * 0.82, px(2), FG);
-                if (showSec) {
-                    haloSeg(dc, cx, cy, secA, -r * 0.18, r * 0.88, px(1), _accent);
-                    var p = pt(cx, cy, secA, r * 0.66, 0.0);
-                    dc.setColor(BG, Graphics.COLOR_TRANSPARENT);
-                    dc.fillCircle(p[0], p[1], px(5));
-                    dc.setColor(_accent, Graphics.COLOR_TRANSPARENT);
-                    dc.setPenWidth(px(1));
-                    dc.drawCircle(p[0], p[1], px(4));
-                }
-                hub(dc, cx, cy, px(4), px(1));
+                drawHairlineSecondsAndHub(dc, cx, cy, r, secA);
                 break;
             }
             case 4: {
@@ -1230,6 +1272,20 @@ class FaceView extends WatchUi.WatchFace {
                 break;
             }
         }
+    }
+
+    private function drawHairlineSecondsAndHub(dc as Dc, cx as Number, cy as Number, r as Number,
+                                               secA as Float) as Void {
+        if (!_sleeping) {
+            haloSeg(dc, cx, cy, secA, -r * 0.18, r * 0.88, px(1), _accent);
+            var p = pt(cx, cy, secA, r * 0.66, 0.0);
+            dc.setColor(BG, Graphics.COLOR_TRANSPARENT);
+            dc.fillCircle(p[0], p[1], px(5));
+            dc.setColor(_accent, Graphics.COLOR_TRANSPARENT);
+            dc.setPenWidth(px(1));
+            dc.drawCircle(p[0], p[1], px(4));
+        }
+        hub(dc, cx, cy, px(4), px(1));
     }
 
     private function capsule(dc as Dc, x1 as Float, y1 as Float, x2 as Float, y2 as Float,
