@@ -2,7 +2,7 @@
 
 Store versions and their git tags.
 
-## 1.11.0 (`2026.12.14`)
+## 1.11.0 (`2026.12.15`)
 
 **More watches: epix, MARQ, D2, Descent, Approach, Venu, vívoactive and fēnix E.**
 
