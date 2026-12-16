@@ -2,6 +2,14 @@
 
 Store versions and their git tags.
 
+## 1.11.1 (`2026.12.16`)
+
+**Fix: the face crashed on the Venu 3 / 3S and the Forerunner 645 Music.**
+
+- These watches do not report a recovery time, and the face crashed on its first frame trying to read it. Recovery time is the default left data field, so the face never showed. It now shows `--h` there instead.
+- The heart rate field no longer assumes the watch always has activity data.
+- No other changes.
+
 ## 1.11.0 (`2026.12.15`)
 
 **More watches: epix, MARQ, D2, Descent, Approach, Venu, vívoactive and fēnix E.**

@@ -715,14 +715,17 @@ class FaceView extends WatchUi.WatchFace {
             case CT_STEPS:
                 return [formatSteps(info.steps), ratio(info.steps, info.stepGoal)];
             case CT_RECOVERY_TIME: {
-                var rec = info.timeToRecovery;
+                // Not on every watch (Venu 3 / 3S, Forerunner 645 Music):
+                // reading it there crashes the face.
+                var rec = (info has :timeToRecovery) ? info.timeToRecovery : null;
                 if (rec == null) {
                     return ["--h", 0.0];
                 }
                 return [rec.toString() + "h", rec > 96 ? 1.0 : rec / 96.0];
             }
             case CT_HEART_RATE: {
-                var hr = Activity.getActivityInfo().currentHeartRate;
+                var act = Activity.getActivityInfo();
+                var hr = act == null ? null : act.currentHeartRate;
                 if (hr == null) {
                     hr = complicationValue(type);
                 }

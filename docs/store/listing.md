@@ -6,7 +6,7 @@ Copy-paste texts for the store submission form.
 | --- | --- |
 | App name | Hairline |
 | App type | Watch face |
-| Version | 1.11.0 |
+| Version | 1.11.1 |
 | Package | `bin/Hairline.iq` (built with `tools/build.sh`) |
 | Price | Free |
 | Category | Watch face |
@@ -62,7 +62,11 @@ The fēnix 6 and the Forerunner 245 / 645 / 745 / 945 leave out the week styles 
 
 Free, no ads, no data leaves the watch. Source code and changelog: github.com/lennartblom/garmin-watch-face-hairline
 
-**What's new (1.11.0)**
+**What's new (1.11.1)**
+
+• Fix: the face no longer crashes on the Venu 3 / 3S and the Forerunner 645 Music
+
+**1.11.0**
 
 • 22 more watches: epix (Gen 2), epix Pro, MARQ (Gen 2 / 3), D2 Mach 1 / 2, Descent Mk3, Approach S70 / S72, Venu 3 / 3S / 4, vívoactive 6 and fēnix E
 • fēnix E, MARQ (Gen 3), D2 Mach 2, Approach S72, Venu 4 and vívoactive 6: set up on the watch in the watch face editor; the others in the Connect IQ app
@@ -72,11 +76,6 @@ Free, no ads, no data leaves the watch. Source code and changelog: github.com/le
 
 • Larger value under the battery: data field 3 now has the size of the left and right values
 
-**1.10.0**
-
-• More Forerunners: 70, 165, 165 Music, 170, 170 Music, 265S and 570 42mm
-• Forerunner 70 / 170 / 570 42mm: set up on the watch in the watch face editor; 165 and 265S in the Connect IQ app
-• No changes on the other watches
 
 ## Deutsch
 
@@ -119,7 +118,11 @@ Die fēnix 6 und die Forerunner 245 / 645 / 745 / 945 haben keine Wochen-Stile u
 
 Kostenlos, ohne Werbung, keine Daten verlassen die Uhr. Quellcode und Changelog: github.com/lennartblom/garmin-watch-face-hairline
 
-**Neu in 1.11.0**
+**Neu in 1.11.1**
+
+• Fehlerbehebung: das Watchface stürzt auf der Venu 3 / 3S und dem Forerunner 645 Music nicht mehr ab
+
+**1.11.0**
 
 • 22 weitere Uhren: epix (Gen 2), epix Pro, MARQ (Gen 2 / 3), D2 Mach 1 / 2, Descent Mk3, Approach S70 / S72, Venu 3 / 3S / 4, vívoactive 6 und fēnix E
 • fēnix E, MARQ (Gen 3), D2 Mach 2, Approach S72, Venu 4 und vívoactive 6: Einstellungen direkt auf der Uhr im Watchface-Editor; die anderen in der Connect IQ App
@@ -129,11 +132,6 @@ Kostenlos, ohne Werbung, keine Daten verlassen die Uhr. Quellcode und Changelog:
 
 • Größerer Wert unter dem Akku: Datenfeld 3 hat jetzt die Größe der Werte links und rechts
 
-**1.10.0**
-
-• Weitere Forerunner: 70, 165, 165 Music, 170, 170 Music, 265S und 570 42mm
-• Forerunner 70 / 170 / 570 42mm: Einstellungen direkt auf der Uhr im Watchface-Editor; 165 und 265S in der Connect IQ App
-• Keine Änderungen auf den anderen Uhren
 
 ## Notes for the review
 
