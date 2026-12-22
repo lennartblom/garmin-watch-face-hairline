@@ -1,4 +1,8 @@
 project.manifest = manifest.xml
+# Colours, app name and icon. For Hairline White tools/build.sh makes a copy of
+# this file with themes/white and manifest-white.xml.
+base.sourcePath = source;themes/black
+base.resourcePath = resources;themes/black/resources
 # FĒNIX wordmark on every fenix, not on the Enduro, Forerunner, epix, MARQ, D2,
 # Descent, Approach, Venu or vivoactive.
 base.excludeAnnotations = nobrand

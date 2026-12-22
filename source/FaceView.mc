@@ -16,10 +16,6 @@ import Toybox.WatchUi;
 // always-on mode draws a reduced face with burn-in protection.
 class FaceView extends WatchUi.WatchFace {
 
-    const BG = 0x000000;
-    const FG = 0xFFFFFF;
-    const DIM = 0xAAAAAA;
-    const TRACK = 0x555555;
     const DEFAULT_ACCENT = 0xFF5500;
 
     // Field slots, also the complication ids in resources/configs/watchface.xml
@@ -100,8 +96,15 @@ class FaceView extends WatchUi.WatchFace {
     private var _k as Float = 1.0;
     private var _burnIn as Boolean = false;
 
-    // Configuration from the native watch face editor (defaults elsewhere).
+    // Colours of this frame, from themes/*/Theme.mc (see setPalette).
+    private var BG as Number = Theme.BG;
+    private var FG as Number = Theme.FG;
+    private var DIM as Number = Theme.DIM;
+    private var TRACK as Number = Theme.TRACK;
     private var _accent as Number = DEFAULT_ACCENT;
+
+    // Configuration from the native watch face editor (defaults elsewhere).
+    private var _accentChoice as Number = DEFAULT_ACCENT;
     private var _dial as Number = DIAL_RAILWAY;
     private var _hands as Number = HANDS_HAIRLINE;
     private var _softHands as Boolean = false;
@@ -153,7 +156,7 @@ class FaceView extends WatchUi.WatchFace {
     function loadProperties() as Void {
         applyStyle(prop("Style", 11));
         applyShow(prop("Show", SHOW_BOTH));
-        _accent = prop("Accent", DEFAULT_ACCENT);
+        _accentChoice = prop("Accent", DEFAULT_ACCENT);
         _left = fieldProp("LeftField", CT_RECOVERY_TIME);
         _right = fieldProp("RightField", CT_STEPS);
         _top = fieldProp("TopField", CT_INVALID);
@@ -217,7 +220,7 @@ class FaceView extends WatchUi.WatchFace {
         applyShow((show != null && show.color != null) ? show.color as Number : SHOW_BOTH);
 
         var accent = cfg.accentColor;
-        _accent = (accent != null && accent.color != null) ? accent.color as Number : DEFAULT_ACCENT;
+        _accentChoice = (accent != null && accent.color != null) ? accent.color as Number : DEFAULT_ACCENT;
 
         var list = cfg.complicationSettings;
         if (list != null) {
@@ -299,10 +302,12 @@ class FaceView extends WatchUi.WatchFace {
         if (dc has :setAntiAlias) {
             dc.setAntiAlias(true);
         }
+        var alwaysOn = _sleeping && _burnIn;
+        setPalette(alwaysOn);
         dc.setColor(BG, BG);
         dc.clear();
 
-        if (_sleeping && _burnIn) {
+        if (alwaysOn) {
             drawAlwaysOn(dc, cx, cy, r);
             return;
         }
@@ -356,6 +361,16 @@ class FaceView extends WatchUi.WatchFace {
         } else {
             drawHands(dc, cx, cy, r);
         }
+    }
+
+    // The theme's colours, or always the black ones on the AMOLED always-on
+    // face: a white one would light the whole screen.
+    private function setPalette(alwaysOn as Boolean) as Void {
+        BG = alwaysOn ? 0x000000 : Theme.BG;
+        FG = alwaysOn ? 0xFFFFFF : Theme.FG;
+        DIM = alwaysOn ? 0xAAAAAA : Theme.DIM;
+        TRACK = alwaysOn ? 0x555555 : Theme.TRACK;
+        _accent = alwaysOn ? _accentChoice : Theme.accent(_accentChoice);
     }
 
     function onEnterSleep() as Void {

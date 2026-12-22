@@ -6,7 +6,8 @@ Copy-paste texts for the store submission form.
 | --- | --- |
 | App name | Hairline |
 | App type | Watch face |
-| Version | 1.11.1 |
+| Store link | https://apps.garmin.com/apps/fe07a3a0-6a51-4399-9967-4356b7ca61a6 |
+| Version | 2026.12.17 |
 | Package | `bin/Hairline.iq` (built with `tools/build.sh`) |
 | Price | Free |
 | Category | Watch face |
@@ -62,17 +63,21 @@ The fēnix 6 and the Forerunner 245 / 645 / 745 / 945 leave out the week styles 
 
 Free, no ads, no data leaves the watch. Source code and changelog: github.com/lennartblom/garmin-watch-face-hairline
 
-**What's new (1.11.1)**
+**What's new (2026.12.17)**
+
+• No changes on the watch. New as a separate app: Hairline White, the same face on a white background
+
+**2026.12.16**
 
 • Fix: the face no longer crashes on the Venu 3 / 3S and the Forerunner 645 Music
 
-**1.11.0**
+**2026.12.15**
 
 • 22 more watches: epix (Gen 2), epix Pro, MARQ (Gen 2 / 3), D2 Mach 1 / 2, Descent Mk3, Approach S70 / S72, Venu 3 / 3S / 4, vívoactive 6 and fēnix E
 • fēnix E, MARQ (Gen 3), D2 Mach 2, Approach S72, Venu 4 and vívoactive 6: set up on the watch in the watch face editor; the others in the Connect IQ app
 • fēnix 6 and Forerunner 245 / 645 / 745 / 945: two more Classic looks, Soft Hands and Orbit Solid
 
-**1.10.1**
+**2026.12.13**
 
 • Larger value under the battery: data field 3 now has the size of the left and right values
 
@@ -118,17 +123,21 @@ Die fēnix 6 und die Forerunner 245 / 645 / 745 / 945 haben keine Wochen-Stile u
 
 Kostenlos, ohne Werbung, keine Daten verlassen die Uhr. Quellcode und Changelog: github.com/lennartblom/garmin-watch-face-hairline
 
-**Neu in 1.11.1**
+**Neu in 2026.12.17**
+
+• Keine Änderungen auf der Uhr. Neu als eigene App: Hairline White, dasselbe Watchface auf weißem Hintergrund
+
+**2026.12.16**
 
 • Fehlerbehebung: das Watchface stürzt auf der Venu 3 / 3S und dem Forerunner 645 Music nicht mehr ab
 
-**1.11.0**
+**2026.12.15**
 
 • 22 weitere Uhren: epix (Gen 2), epix Pro, MARQ (Gen 2 / 3), D2 Mach 1 / 2, Descent Mk3, Approach S70 / S72, Venu 3 / 3S / 4, vívoactive 6 und fēnix E
 • fēnix E, MARQ (Gen 3), D2 Mach 2, Approach S72, Venu 4 und vívoactive 6: Einstellungen direkt auf der Uhr im Watchface-Editor; die anderen in der Connect IQ App
 • fēnix 6 und Forerunner 245 / 645 / 745 / 945: zwei weitere klassische Looks, Dezente Zeiger und Umlaufende Punkte
 
-**1.10.1**
+**2026.12.13**
 
 • Größerer Wert unter dem Akku: Datenfeld 3 hat jetzt die Größe der Werte links und rechts
 

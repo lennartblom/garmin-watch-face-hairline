@@ -1,8 +1,16 @@
 # Changelog
 
-Store versions and their git tags.
+Since 2026.12.17 there is one version number: manifest, git tag and store, the same for Hairline and Hairline White. Older entries carry their former manifest version in brackets.
 
-## 1.11.1 (`2026.12.16`)
+## 2026.12.17
+
+**Hairline White: the same face on a white background, as a second app.**
+
+- All looks, data fields and settings of Hairline, on white. The accent colours are darkened where they would be hard to read on white.
+- The AMOLED always-on face stays black, against burn-in.
+- Hairline itself looks the same as before.
+
+## 2026.12.16 (1.11.1)
 
 **Fix: the face crashed on the Venu 3 / 3S and the Forerunner 645 Music.**
 
@@ -10,7 +18,7 @@ Store versions and their git tags.
 - The heart rate field no longer assumes the watch always has activity data.
 - No other changes.
 
-## 1.11.0 (`2026.12.15`)
+## 2026.12.15 (1.11.0)
 
 **More watches: epix, MARQ, D2, Descent, Approach, Venu, vívoactive and fēnix E.**
 
@@ -22,14 +30,14 @@ Store versions and their git tags.
 - fēnix 6 and the Forerunner 245 / 645 / 745 / 945: two more Classic looks in the Connect IQ app, *Classic · Soft Hands* (grey hands behind the data) and *Classic · Orbit Solid* (dots for hours and minutes outside the numerals), contributed by Qbert222 (#11).
 - No changes on the other watches.
 
-## 1.10.1 (`2026.12.13`)
+## 2026.12.13 (1.10.1)
 
 **Larger value under the battery.**
 
 - The value of data field 3 under the battery (battery days, solar, temperature, sunrise, sunset, notifications) is now drawn in the size of the left and right values instead of the size of the small digital time. On the fēnix 6 it already was.
 - No other changes.
 
-## 1.10.0 (`2026.12.12`)
+## 2026.12.12 (1.10.0)
 
 **More Forerunners: 390 and 360 px screens.**
 
@@ -38,7 +46,7 @@ Store versions and their git tags.
 - Forerunner 165 and 165 Music (AMOLED, 390 px) and 265S (AMOLED, 360 px): settings in the Connect IQ phone app with the same options as the fēnix 7.
 - No changes on the other watches.
 
-## 1.9.0 (`2026.12.11`)
+## 2026.12.11 (1.9.0)
 
 **Forerunner support.**
 
@@ -49,13 +57,13 @@ Store versions and their git tags.
 - On the Forerunners the logo options in *Logo, time and arcs* have no effect, since there is no wordmark.
 - No changes on the fēnix and Enduro.
 
-## 1.8.1 (`2026.12.10`)
+## 2026.12.10 (1.8.1)
 
 **Same face as 1.8.0, new store and README images.**
 
 - No changes on the watch. This version brings the store package in line with the code, the store listing and the images in git.
 
-## 1.8.0 (`2026.12.9`)
+## 2026.12.9 (1.8.0)
 
 **Battery arc, battery in percent, coloured arcs.**
 
@@ -64,7 +72,7 @@ Store versions and their git tags.
 - Coloured arcs: the data colour list keeps its four entries (logo and time, logo only, time only, neither) and adds the same four with the progress bands of all arcs in the accent colour. They show as orange dots in the editor. On the fēnix 6 / 7 the list is called *Logo, time and arcs* in the Connect IQ app.
 - Existing setups keep their look: white bands, and the battery symbol unless data field 3 was set to the battery.
 
-## 1.7.0 (`2026.12.8`)
+## 2026.12.8 (1.7.0)
 
 **Week styles, and the date in your language.**
 
@@ -76,7 +84,7 @@ Store versions and their git tags.
 - Where the face's fonts cannot draw the watch's language (Russian on the fēnix 6; Chinese, Japanese, Korean, Hebrew, Arabic and Thai on all watches), weekday and month are shown in English. Before, the month showed as boxes.
 - Existing setups keep their look: styles 1 to 12 keep their numbers.
 
-## 1.6.0 (`2026.12.7`)
+## 2026.12.7 (1.6.0)
 
 **Settings for the fēnix 6 and fēnix 7.**
 
@@ -86,7 +94,7 @@ Store versions and their git tags.
 - Heart rate on the fēnix 6 falls back to the latest value of the wrist heart rate history, so it no longer shows `--` outside an activity.
 - The fēnix 8 / 9 and Enduro 3 / 4 keep using the on-device editor. Nothing changes there.
 
-## 1.5.0 (`2026.12.6`)
+## 2026.12.6 (1.5.0)
 
 **fēnix 6 and fēnix 7.**
 
@@ -95,7 +103,7 @@ Store versions and their git tags.
 - The fēnix 6 runs Connect IQ 3.4. The face now runs there from the same code as on the fēnix 8 / 9, so the fēnix 6 gets future changes too.
 - Thanks to [@Qbert222](https://github.com/Qbert222) for the fēnix 6 port in [#10](https://github.com/lennartblom/garmin-watch-face-hairline/pull/10), tested on a fēnix 6 Sapphire. It showed exactly what stood in the way.
 
-## 1.4.0 (`2026.12.5`)
+## 2026.12.5 (1.4.0)
 
 **Twelve new looks.**
 
@@ -108,7 +116,7 @@ Store versions and their git tags.
 - The digital time shows `HH:MM` only. The per-second low-power update and the seconds styles are gone, which saves battery.
 - Existing setups switch to the new looks: the old style numbers now map to the new styles.
 
-## 1.3.0 (`2026.12.4`)
+## 2026.12.4 (1.3.0)
 
 **AMOLED support for the fēnix 8 and fēnix 9.**
 
@@ -118,17 +126,17 @@ Store versions and their git tags.
 - AMOLED allows no per-second updates in always-on, so the ticking seconds run only while the display is awake.
 - Tap areas and the field preview in the watch face editor scale with the screen.
 
-## 1.2.0 (`2026.12.3`)
+## 2026.12.3 (1.2.0)
 
 - New device: Enduro 4 (without the fēnix wordmark).
 
-## 1.1.0 (`2026.12.2`)
+## 2026.12.2 (1.1.0)
 
 - New devices: fēnix 8 Solar 51mm (incl. tactix 8 Solar 51mm), fēnix 9 Pro Solar 47mm and 51mm, Enduro 3.
 - Text scales with the larger 280 px screen of the 51mm models.
 - The store build shows the fēnix wordmark under the battery; the Enduro leaves it out.
 
-## 1.0.0 (`2026.12.1`)
+## 2026.12.1 (1.0.0)
 
 First store release, for the fēnix 8 Solar 47mm.
 

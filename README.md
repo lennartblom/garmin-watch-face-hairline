@@ -1,19 +1,32 @@
 <p align="center">
-  <img src="docs/hero.png" alt="Hairline, an analog watch face" width="100%">
+  <img src="docs/hero.png" alt="Hairline, an analog watch face on black" width="100%">
+</p>
+<p align="center">
+  <img src="docs/store/white/hero-1440x720.png" alt="Hairline White, the same watch face on white" width="100%">
 </p>
 
-<h1 align="center">Hairline</h1>
+<h1 align="center">Hairline &amp; Hairline White</h1>
 
 <p align="center">
-  <b>An analog watch face</b> for the Garmin fēnix, Enduro, Forerunner, epix, MARQ, D2, Descent, Approach, Venu and vívoactive, MIP and AMOLED.<br>
+  <b>An analog watch face in two versions, on black and on white</b>, for the Garmin fēnix, Enduro, Forerunner, epix, MARQ, D2, Descent, Approach, Venu and vívoactive, MIP and AMOLED.<br>
   Sixteen looks, hairline arcs, grey details and a single accent colour.
 </p>
 
 <p align="center">
-  <a href="https://apps.garmin.com/apps/fe07a3a0-6a51-4399-9967-4356b7ca61a6">
-    <img src="https://img.shields.io/badge/Connect_IQ_Store-Get_Hairline-007CC3?style=for-the-badge&logo=garmin&logoColor=white" alt="Get Hairline in the Garmin Connect IQ Store">
-  </a>
+  <a href="https://apps.garmin.com/apps/fe07a3a0-6a51-4399-9967-4356b7ca61a6"><img src="https://img.shields.io/badge/Connect_IQ_Store-Get_Hairline-007CC3?style=for-the-badge&logo=garmin&logoColor=white" alt="Get Hairline in the Garmin Connect IQ Store"></a>
+  <a href="https://apps.garmin.com/apps/4208ee95-f108-4350-a45b-a63a898ffe04"><img src="https://img.shields.io/badge/Connect_IQ_Store-Get_Hairline_White-F2F2F2?style=for-the-badge&logo=garmin&logoColor=white" alt="Get Hairline White in the Garmin Connect IQ Store"></a>
 </p>
+
+## Two versions
+
+| | Hairline | Hairline White |
+| --- | --- | --- |
+| **Background** | Black | White |
+| **Hands and numerals** | White and grey | Black and grey |
+| **Accent colours** | As chosen | The same choices, most of them darkened to stay readable on white |
+| **AMOLED always-on** | Black | Black as well, against burn-in |
+
+Looks, data fields, settings and supported watches are the same, and both share one version number. They are two separate apps because the on-device editor has no option for the background colour. You can install both and switch between them like any other watch face. The pictures below show Hairline; everything described applies to both.
 
 ---
 
@@ -125,11 +138,24 @@ monkeydo bin/face.prg fenix8solar47mm
 ```
 
 ```bash
-# release: bin/Hairline.prg (sideload, fenix 8 Solar 47mm) + bin/Hairline.iq (store, all devices)
+# release, both apps: .prg (sideload, fenix 8 Solar 47mm) + .iq (store, all devices)
+#   bin/Hairline.*              Hairline
+#   bin/white/Hairline-White.*  Hairline White
 tools/build.sh
 ```
 
 Both use `-O 1`, because the default optimiser crashes the compiler on this project.
+
+### Two apps, one source
+
+Hairline White is the same face on a white background, a separate app in the store with its own app id. The watch face editor has no option for the background, hence the second app. Everything is shared except the theme:
+
+```
+themes/black/   Hairline: Theme.mc (colours), app name, launcher icon
+themes/white/   Hairline White: the same three
+```
+
+To change the look of Hairline White, edit `themes/white/Theme.mc`. Devices, version and everything else are edited once, in `manifest.xml` and `monkey.jungle`: `tools/build.sh` generates `manifest-white.xml` and `white.jungle` from them (not in git). For a build by hand, run `tools/build.sh prepare` once and use `-f white.jungle`. The AMOLED always-on face stays black in both apps, against burn-in.
 
 ### Install on the watch
 
@@ -140,6 +166,7 @@ Connect the watch over USB and copy `bin/Hairline.prg` to `GARMIN/Apps` (on macO
 ```
 source/FaceView.mc      all drawing: dial, gauges, icons, date, hands
 source/FaceDelegate.mc  tap areas that open native views + watch face editor hooks
+themes/                 colours, name and icon of Hairline and Hairline White
 resources/configs/      options of the native watch face editor
 resources-appsettings*/ the same options as Connect IQ app settings (fenix 6 / 7, Forerunner, via monkey.jungle)
 source/FaceApp.mc       app entry point
@@ -149,7 +176,7 @@ tools/make_font.py      generates BMFont files from a TTF
 docs/                   README images
 docs/store/             Connect IQ Store assets (cover 500×500, hero 1440×720, screenshots, all < 150 KB) + listing texts
 docs/gallery/           README gallery
-tools/build.sh          builds the sideload .prg and the store .iq
+tools/build.sh          builds the sideload .prg and the store .iq of both apps
 ```
 
 The Railway and Quartet numerals are Jost Light, rendered per screen size. For the Classic numerals and the text the face uses Garmin's built-in vector fonts (Bionic and Roboto Condensed). The bundled bitmap fonts are Barlow Condensed, Jost and Rajdhani, all under the SIL Open Font License. Their licence files are included.
